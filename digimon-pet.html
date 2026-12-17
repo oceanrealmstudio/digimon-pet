@@ -1,0 +1,1275 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>怪獸對打機</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#0a1120;color:#e8edf7;font-family:"PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+  button{font-family:inherit;cursor:pointer;border:0}
+  .wrap{max-width:560px;margin:0 auto;padding:18px 14px 48px}
+  h1{font-size:21px;margin:2px 0 4px}
+  .sub{color:#9fb0cc;font-size:14px;line-height:1.6;margin:0 0 14px}
+  h2{font-size:17px;margin:30px 0 6px}
+  .note{color:#9fb0cc;font-size:13.5px;line-height:1.65;margin:0 0 12px}
+  .spr{background-repeat:no-repeat;background-size:1500% 100%;image-rendering:pixelated;flex:none}
+  .mode-tabs{display:flex;gap:9px;margin:0 0 16px}
+  .mode-tabs button{flex:1;background:#1a2947;color:#dbe6fa;border-radius:14px;padding:13px 6px;font-size:15.5px;font-weight:800;min-height:50px}
+  .mode-tabs button.on{background:#f59e0b;color:#231600}
+  .device{background:linear-gradient(160deg,#b49b78,#8a7256 55%,#6f5940);border-radius:34px;padding:16px 14px 14px;
+    box-shadow:inset 0 2px 3px #ffffff66,inset 0 -6px 14px #00000055,0 14px 34px #000a;position:relative;transition:background .3s}
+  .device.v2{background:linear-gradient(160deg,#f4f6fa,#c9d3e2 55%,#9fb0c6)}
+  .device.v3{background:linear-gradient(160deg,#c084fc,#9333ea 55%,#6b21a8)}
+  .device.v4{background:linear-gradient(160deg,#f87171,#dc2626 55%,#991b1b)}
+  .device.v5{background:linear-gradient(160deg,#4ade80,#16a34a 55%,#166534)}
+  .device .screw{position:absolute;width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#d8c6a4,#7a6448);box-shadow:inset 0 0 0 2px #0003}
+  .device .screw::after{content:"";position:absolute;left:2px;right:2px;top:8px;height:2px;background:#4c3b28;transform:rotate(38deg)}
+  .s-tl{top:10px;left:10px}.s-tr{top:10px;right:10px}.s-bl{bottom:10px;left:10px}.s-br{bottom:10px;right:10px}
+  .dev-top{display:flex;align-items:center;justify-content:space-between;padding:2px 22px 10px}
+  .dev-name{letter-spacing:.14em;font-weight:700;font-size:14px;color:#f3e9d4;text-shadow:0 1px 2px #0008}
+  .device.v2 .dev-name{color:#33415c;text-shadow:none}
+  .ver-pill{background:#3d2f20;color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:700}
+  .dev-top-right{display:flex;align-items:center;gap:7px;flex:none}
+  .sound-pill{background:#3d2f20;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;min-height:32px}
+  .sound-pill.off{opacity:.55}
+  @media(max-width:480px){.dev-name{font-size:12px;letter-spacing:.07em}.dev-top{padding:2px 14px 10px}}
+  .dev-body{display:flex;gap:12px}
+  .lcd{flex:1;min-width:0;background:linear-gradient(180deg,#14532d,#166534 30%,#15803d 55%,#166534);border-radius:20px;
+    box-shadow:inset 0 0 0 3px #0b3d20,inset 0 10px 24px #0007;padding:10px 8px 8px;color:#fff}
+  .icon-row{display:flex;justify-content:space-between}
+  .icon-row button{background:none;color:#fff;font-size:12.5px;font-weight:700;min-width:40px;min-height:44px;
+    display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 1px;border-radius:10px}
+  .icon-row button .ic{font-size:19px;line-height:1.15;filter:drop-shadow(0 1px 1px #0009)}
+  .icon-row button.on{background:#ffffff2e;box-shadow:inset 0 0 0 1.5px #ffffff88}
+  .icon-row button.alert{animation:blink .7s steps(2) infinite}
+  @keyframes blink{50%{background:#f59e0bcc}}
+  .stage-box{position:relative;text-align:center;margin:8px 2px 4px;border-radius:14px;overflow:hidden;min-height:210px;
+    background:#7dd3fc center/cover;box-shadow:inset 0 0 0 2px #0004}
+  .stage-box.night{filter:brightness(.55) saturate(.8)}
+  .stage-box .pet{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);width:128px;height:128px}
+  .stage-box .pet.bob{animation:bob 1.2s steps(2) infinite}
+  @keyframes bob{50%{transform:translateX(-50%) translateY(-5px)}}
+  .stage-box .pet.shake{animation:shake .12s linear 12}
+  @keyframes shake{25%{transform:translateX(-54%) rotate(-3deg)}75%{transform:translateX(-46%) rotate(3deg)}}
+  .stage-box .foe{position:absolute;right:6%;bottom:44px;width:104px;height:104px;transform:scaleX(-1)}
+  .stage-box.battling .pet{left:24%}
+  .stage-box .proj{position:absolute;bottom:110px;width:44px;height:44px;background-repeat:no-repeat;image-rendering:pixelated;display:none;z-index:3}
+  .stage-box .poops{position:absolute;left:8px;bottom:46px;display:flex;gap:2px;z-index:2}
+  .stage-box .poops img{width:38px;height:38px;image-rendering:pixelated;filter:drop-shadow(0 2px 2px #000a)}
+  .stage-box .badge-ic{position:absolute;top:8px;right:10px;width:38px;height:38px;image-rendering:pixelated;display:none}
+  .stage-box .call{position:absolute;top:6px;left:10px;background:#f59e0b;color:#231600;font-weight:900;border-radius:50%;
+    width:30px;height:30px;line-height:30px;display:none;animation:blink .7s steps(2) infinite}
+  .stage-box .food{position:absolute;left:16%;bottom:56px;width:52px;height:52px;image-rendering:pixelated;display:none}
+  .lcd-bar{position:absolute;left:0;right:0;bottom:0;background:#0b3d20d9;padding:5px 10px 6px;text-align:left}
+  .lcd-name{font-size:18px;font-weight:800;text-shadow:0 2px 3px #0009;line-height:1.25}
+  .lcd-sub{font-size:12.5px;color:#d9f2df;line-height:1.35}
+  .abc{display:flex;flex-direction:column;gap:14px;justify-content:center;width:64px;flex:none}
+  .abc .btn-wrap{text-align:center;color:#f3e9d4;font-size:12.5px;font-weight:700}
+  .device.v2 .abc .btn-wrap{color:#33415c}
+  .abc button{width:56px;height:56px;border-radius:50%;font-size:22px;font-weight:800;color:#fff;
+    background:radial-gradient(circle at 35% 28%,#7d6a52,#3d2f20 75%);box-shadow:0 4px 8px #0009,inset 0 2px 3px #fff5}
+  .abc button:active{transform:translateY(2px);box-shadow:0 2px 4px #0009}
+  .dev-foot{text-align:center;color:#f3e9d4;font-size:13px;padding:12px 18px 2px;text-shadow:0 1px 2px #0008}
+  .device.v2 .dev-foot{color:#33415c;text-shadow:none}
+  .panel{background:#131f38;border:1px solid #26365c;border-radius:22px;padding:18px 16px;margin-top:16px}
+  .panel h3{margin:0 0 4px;font-size:19px}
+  .panel p{margin:0 0 12px;color:#9fb0cc;font-size:14px;line-height:1.6}
+  .eggs{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+  .egg-card{border-radius:18px;padding:12px 2px 9px;text-align:center;color:#222;font-weight:800;font-size:13.5px;
+    min-height:96px;box-shadow:inset 0 2px 3px #fff8,0 4px 10px #0007}
+  .egg-card .spr{width:52px;height:52px;margin:0 auto 5px;background-size:300% 100%}
+  .egg-card.on{outline:3px solid #f59e0b;outline-offset:2px}
+  .egg-v1{background:linear-gradient(160deg,#b49b78,#8a7256);color:#3d2f20}
+  .egg-v2{background:linear-gradient(160deg,#ffffff,#d7dde8)}
+  .egg-v3{background:linear-gradient(160deg,#a855f7,#7c3aed);color:#fff}
+  .egg-v4{background:linear-gradient(160deg,#ef4444,#b91c1c);color:#fff}
+  .egg-v5{background:linear-gradient(160deg,#22c55e,#15803d);color:#fff}
+  .big-btn{width:100%;margin-top:16px;background:linear-gradient(180deg,#ffb020,#f59e0b);color:#231600;
+    font-size:19px;font-weight:900;border-radius:18px;padding:17px;box-shadow:0 6px 16px #f59e0b44}
+  .big-btn:active{transform:translateY(2px)}
+  .big-btn:disabled{opacity:.45;box-shadow:none}
+  .act-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .act-row button{flex:1;min-width:120px;border-radius:14px;padding:14px 12px;font-size:16px;font-weight:800;min-height:54px;background:#1a2947;color:#dbe6fa}
+  .act-row button.primary{background:#60a5fa;color:#0b1c3a}
+  .act-row button.warn{background:#7f1d1d;color:#fecaca}
+  .act-row button:disabled{opacity:.45}
+  .hearts{font-size:19px;letter-spacing:3px;color:#f87171}
+  .hearts .off{color:#33415c}
+  .kv{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+  @media(min-width:480px){.kv{grid-template-columns:repeat(3,1fr)}}
+  .kv .cell{background:#0a1428;border:1px solid #22345a;border-radius:14px;padding:9px 11px}
+  .kv .kl{font-size:12.5px;color:#9fb0cc;font-weight:700}
+  .kv .kvv{font-size:17px;font-weight:800;margin-top:3px;line-height:1.35}
+  .log{max-height:260px;overflow:auto;font-size:13.5px;line-height:1.7;color:#c6d4ee}
+  .log div{border-bottom:1px solid #1c2c4e;padding:5px 0}
+  .log .lt{color:#7e90b3;font-size:12px;margin-right:8px}
+  .mash-zone{text-align:center;padding:8px 0 2px}
+  .mash-btn{width:150px;height:150px;border-radius:50%;font-size:21px;font-weight:900;color:#231600;
+    background:radial-gradient(circle at 35% 28%,#fcd34d,#f59e0b 75%);box-shadow:0 8px 20px #f59e0b55}
+  .mash-btn:active{transform:scale(.96)}
+  .timer-bar{height:10px;background:#1a2947;border-radius:99px;overflow:hidden;margin:14px 0 6px}
+  .timer-bar i{display:block;height:100%;background:#22c55e}
+  .boarding-bar{display:flex;align-items:center;gap:12px;background:#131f38;border:1px solid #26365c;
+    border-radius:18px;padding:13px 14px;margin-top:16px}
+  .boarding-bar.on{border-color:#38bdf8;background:#0c2233}
+  .boarding-bar .bt{flex:1;min-width:0}
+  .boarding-bar .bt b{font-size:16.5px;display:block;line-height:1.35}
+  .boarding-bar .bt>span{color:#9fb0cc;font-size:13px;line-height:1.5;display:block;margin-top:2px}
+  .boarding-bar button{flex:none;border-radius:14px;padding:14px 18px;font-size:16.5px;font-weight:900;min-height:54px;
+    background:#1a2947;color:#dbe6fa}
+  .boarding-bar button.go{background:linear-gradient(180deg,#7dd3fc,#38bdf8);color:#082f49}
+  .boarding-bar button.back{background:linear-gradient(180deg,#ffb020,#f59e0b);color:#231600}
+  .stage-box .boarding-chip{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:4;
+    background:#082f49e6;color:#bae6fd;border:1.5px solid #38bdf8;border-radius:999px;
+    padding:5px 14px;font-size:14px;font-weight:900;white-space:nowrap;display:none}
+  .toast{background:#14532d;border:1px solid #22c55e;color:#dcfce7;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:14.5px;line-height:1.55;display:none}
+  .chips{display:flex;flex-wrap:wrap;gap:9px;align-items:center;margin:10px 0}
+  .chips .lab{font-size:15px;font-weight:700;margin-right:2px}
+  .chip{background:#1a2947;color:#dbe6fa;border-radius:999px;padding:11px 18px;font-size:15px;font-weight:700;min-height:44px}
+  .chip.on{background:#60a5fa;color:#0b1c3a}
+  .dex{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  @media(min-width:480px){.dex{grid-template-columns:repeat(5,1fr)}}
+  .dex button{background:#0f2c1c;border:1px solid #1e5c38;border-radius:14px;padding:9px 2px 7px;color:#eaffef;min-height:96px;position:relative}
+  .dex button.on{outline:2.5px solid #f59e0b}
+  .dex .spr{width:56px;height:56px;margin:0 auto}
+  .dex .dn{font-size:12.5px;font-weight:700;margin-top:3px;line-height:1.3}
+  .dex .ds{font-size:11px;color:#8fd6a8}
+  .dex .seen{position:absolute;top:5px;right:6px;font-size:10.5px;background:#f59e0b;color:#231600;border-radius:99px;padding:1px 7px;font-weight:900}
+  .detail{background:#101c33;border:1px solid #2b4a7f;border-radius:22px;padding:18px 16px;margin-top:16px}
+  .detail-head{display:flex;gap:16px;align-items:center}
+  .detail-head .big{width:104px;height:104px;flex:none;background:#14532d;border-radius:18px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 2px #0b3d20}
+  .detail-head .big .spr{width:92px;height:92px}
+  .detail-head h3{margin:0;font-size:22px}
+  .detail-head .en{color:#9fb0cc;font-size:13.5px;margin:2px 0 8px}
+  .tags{display:flex;flex-wrap:wrap;gap:6px}
+  .tag{background:#1a2947;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:700;color:#cfe0fa}
+  .detail h4{margin:20px 0 10px;font-size:15.5px}
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+  .chain button{background:#0f2c1c;border:1px solid #1e5c38;border-radius:12px;padding:6px 8px 4px;color:#eaffef;min-height:64px;min-width:60px}
+  .chain button.cur{outline:2.5px solid #f59e0b;background:#17452a}
+  .chain .spr{width:40px;height:40px;margin:0 auto}
+  .chain .cn{font-size:11.5px;font-weight:700;line-height:1.25}
+  .chain .arrow{color:#60a5fa;font-weight:900;font-size:17px}
+  .chain .from-lab{color:#7e90b3;font-size:12px;width:100%}
+  .route{background:#0a1428;border:1px solid #22345a;border-radius:16px;padding:13px 14px;margin-top:10px}
+  .route.match{border-color:#22c55e;box-shadow:0 0 0 1px #22c55e}
+  .route-head{display:flex;align-items:center;gap:12px}
+  .route-head .spr{width:56px;height:56px;background-color:#14532d;border-radius:12px}
+  .route-head .rn{font-size:17px;font-weight:800}
+  .route-head .rs{font-size:12.5px;color:#9fb0cc}
+  .badge{margin-left:auto;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800;white-space:nowrap}
+  .badge.ok{background:#14532d;color:#86efac}
+  .badge.no{background:#1a2947;color:#9fb0cc}
+  .cond{display:flex;align-items:center;gap:9px;margin-top:11px;font-size:14px}
+  .cond .mark{width:24px;height:24px;flex:none;border-radius:50%;text-align:center;line-height:24px;font-weight:900;font-size:13px}
+  .cond .mark.ok{background:#22c55e;color:#052e12}
+  .cond .mark.no{background:#26365c;color:#9fb0cc}
+  .cond .cl{flex:1;line-height:1.4}
+  .cond .cv{color:#9fb0cc;font-size:13px;text-align:right;white-space:nowrap}
+  .bar{height:7px;background:#1a2947;border-radius:99px;margin:6px 0 0 33px;overflow:hidden}
+  .bar i{display:block;height:100%;background:#22c55e;border-radius:99px}
+  .bar i.part{background:#f59e0b}
+  .src{margin-top:34px;color:#7e90b3;font-size:12.5px;line-height:1.7;border-top:1px solid #22345a;padding-top:14px}
+  .src a{color:#93c5fd}
+  @media(prefers-reduced-motion:reduce){.bob,.shake,.icon-row button.alert,.stage-box .call{animation:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>怪獸對打機</h1>
+  <p class="sub">Ver.1–5 完整養成：選蛋、餵食、訓練、對打，進化分支照原機條件走。進度存在這台裝置的瀏覽器裡，關掉再開會接著養（離線時間也會推進）；上班沒空照顧時按「上班寄放」，時間會凍結、離線不結算。音樂音效仿實體機：沒有背景音樂，平常安安靜靜，只有蜂鳴器嗶聲（按鍵、餵食、進化、對打、呼叫各有不同嗶法）；A＋C 同時按可開關音效，跟原機一樣。</p>
+  <div class="mode-tabs" id="modeTabs">
+    <button data-mode="square" class="on">方型機・養成</button>
+    <button data-mode="dex">圖鑑</button>
+  </div>
+  <section id="secSquare">
+    <div class="device" id="device">
+      <span class="screw s-tl"></span><span class="screw s-tr"></span><span class="screw s-bl"></span><span class="screw s-br"></span>
+      <div class="dev-top"><span class="dev-name">DIGITAL MONSTER COLOR</span><span class="dev-top-right"><button class="sound-pill" id="soundPill" aria-label="音效開關">🔊 音效</button><span class="ver-pill" id="verPill">Ver.1</span></span></div>
+      <div class="dev-body">
+        <div class="lcd">
+          <div class="icon-row" id="iconTop"></div>
+          <div class="stage-box" id="stageBox">
+            <div class="call" id="callBadge">!</div>
+            <div class="boarding-chip" id="boardingChip">💤 寄放中</div>
+            <img class="badge-ic" id="badgeIc" alt="">
+            <img class="food" id="foodImg" alt="">
+            <div class="poops" id="poops"></div>
+            <div class="spr pet bob" id="petSpr" role="img" aria-label="目前的數碼寶貝"></div>
+            <div class="spr foe" id="foeSpr" style="display:none" role="img" aria-label="對手"></div>
+            <div class="proj" id="proj"></div>
+            <div class="lcd-bar">
+              <div class="lcd-name" id="lcdName"></div>
+              <div class="lcd-sub" id="lcdSub"></div>
+            </div>
+          </div>
+          <div class="icon-row" id="iconBottom"></div>
+        </div>
+        <div class="abc">
+          <div class="btn-wrap"><button id="btnA" aria-label="A 選擇">A</button><div>選擇</div></div>
+          <div class="btn-wrap"><button id="btnB" aria-label="B 確定">B</button><div>確定</div></div>
+          <div class="btn-wrap"><button id="btnC" aria-label="C 取消">C</button><div>取消</div></div>
+        </div>
+      </div>
+      <div class="dev-foot" id="devFoot">A 換圖示・B 開啟・C 回狀態・A＋C 同按開關音效，也可直接點 LCD 圖示</div>
+    </div>
+    <div class="toast" id="toast"></div>
+    <div class="boarding-bar" id="boardingBar" style="display:none"></div>
+    <section class="panel" id="panel"></section>
+  </section>
+  <section id="secDex" style="display:none">
+    <h2 style="margin-top:4px">圖鑑 Ver.1–5（94 隻）</h2>
+    <p class="note">點一隻看進化分叉與每條路線的條件；條件會對照你目前寵物本階段的真實數值，顯示已達成／未達成。養過的會標「已遇見」。</p>
+    <div class="chips" id="dexVerChips"></div>
+    <div class="dex" id="dex"></div>
+    <section class="detail" id="detail"></section>
+  </section>
+  <p class="src">角色圖與數據來源：<a href="https://digimon-db.omnipet.app.br/gathering/dmc" target="_blank" rel="noopener">Digimon Database（digimon-db.omnipet.app.br）</a>的 Digital Monster Color Ver.1–5 原機 sprite（ROM dump）與進化條件、戰鬥力、飢餓／排泄計時、睡眠時間、敵人表，直接使用、未經 AI 生成。合體在原機需要兩台對打機，這裡改成在合體面板直接召喚對方版本夥伴完成合體。</p>
+</main>
+<script>
+var DATA={"mons":[{"ver":1,"idx":0,"en":"Botamon","zh":"黑球獸","stage":1,"attr":"Free","power":0,"energy":0,"minW":5,"time":10,"sleeps":null,"wakes":null,"hunger":3,"strength":3,"poop":3,"heal":0,"atk":0,"evo":[{"to":"Koromon"}]},{"ver":1,"idx":1,"en":"Koromon","zh":"滾球獸","stage":2,"attr":"Free","power":0,"energy":0,"minW":10,"time":720,"sleeps":"20:00","wakes":"08:00","hunger":30,"strength":30,"poop":60,"heal":1,"atk":0,"evo":[{"to":"Agumon","mistakes":[0,3]},{"to":"Betamon","mistakes":[4,999999]}]},{"ver":1,"idx":2,"en":"Agumon","zh":"亞古獸","stage":3,"attr":"Vaccine","power":30,"energy":20,"minW":20,"time":1440,"sleeps":"20:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":1,"evo":[{"to":"Greymon","training":[32,999999],"mistakes":[0,3]},{"to":"Tyrannomon","training":[5,15],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[4,5]},{"to":"Devimon","training":[0,31],"mistakes":[0,3]},{"to":"Meramon","training":[16,999999],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[6,999999]},{"to":"Numemon","training":[0,4],"mistakes":[4,999999]},{"to":"Numemon","mistakes":[4,999999],"overfeed":[0,2]},{"to":"Numemon","training":[5,15],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[0,3]},{"to":"Numemon","training":[5,15],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[6,999999]},{"to":"Numemon","training":[16,999999],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[0,5]}]},{"ver":1,"idx":3,"en":"Betamon","zh":"貝塔獸","stage":3,"attr":"Virus","power":25,"energy":20,"minW":20,"time":1440,"sleeps":"21:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":4,"evo":[{"to":"Airdramon","training":[8,31],"mistakes":[4,999999],"overfeed":[0,3],"sleep_disturbances":[9,999999]},{"to":"Seadramon","training":[8,31],"mistakes":[4,999999],"overfeed":[4,999999],"sleep_disturbances":[0,8]},{"to":"Devimon","training":[48,999999],"mistakes":[0,3]},{"to":"Meramon","training":[0,47],"mistakes":[0,3]},{"to":"Numemon","training":[0,7],"mistakes":[4,999999]},{"to":"Numemon","training":[32,999999],"mistakes":[4,999999]},{"to":"Numemon","training":[8,31],"mistakes":[4,999999],"overfeed":[4,999999],"sleep_disturbances":[9,999999]},{"to":"Numemon","training":[8,31],"mistakes":[4,999999],"overfeed":[0,3],"sleep_disturbances":[0,8]}]},{"ver":1,"idx":4,"en":"Greymon","zh":"暴龍獸","stage":4,"attr":"Vaccine","power":50,"energy":30,"minW":30,"time":2160,"sleeps":"21:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":3,"evo":[{"to":"MetalGreymon (Virus)","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":1,"idx":5,"en":"Tyrannomon","zh":"巨龍獸","stage":4,"attr":"Data","power":45,"energy":30,"minW":20,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":2,"atk":3,"evo":[{"to":"Mamemon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":1,"idx":6,"en":"Devimon","zh":"惡魔獸","stage":4,"attr":"Virus","power":50,"energy":30,"minW":40,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":6,"evo":[{"to":"MetalGreymon (Virus)","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":1,"idx":7,"en":"Meramon","zh":"火焰獸","stage":4,"attr":"Data","power":45,"energy":30,"minW":30,"time":2160,"sleeps":"00:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":6,"evo":[{"to":"Mamemon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":1,"idx":8,"en":"Airdramon","zh":"飛龍獸","stage":4,"attr":"Vaccine","power":50,"energy":30,"minW":30,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":1,"atk":5,"evo":[{"to":"MetalGreymon (Virus)","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":1,"idx":9,"en":"Seadramon","zh":"海龍獸","stage":4,"attr":"Data","power":45,"energy":30,"minW":20,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":5,"evo":[{"to":"Mamemon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":1,"idx":10,"en":"Numemon","zh":"鼻涕獸","stage":4,"attr":"Virus","power":40,"energy":30,"minW":10,"time":2160,"sleeps":"00:00","wakes":"08:00","hunger":28,"strength":28,"poop":120,"heal":3,"atk":15,"evo":[{"to":"Monzaemon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":1,"idx":11,"en":"MetalGreymon (Virus)","zh":"機械暴龍獸（病毒種）","stage":5,"attr":"Virus","power":100,"energy":40,"minW":40,"time":2880,"sleeps":"20:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":2,"evo":[{"to":"BlitzGreymon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":1,"idx":12,"en":"Mamemon","zh":"豆豆獸","stage":5,"attr":"Data","power":85,"energy":40,"minW":5,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":7,"evo":[{"to":"BanchoMamemon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":1,"idx":13,"en":"Monzaemon","zh":"熊仔獸","stage":5,"attr":"Vaccine","power":100,"energy":40,"minW":40,"time":2880,"sleeps":"21:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":8,"evo":[{"to":"ShinMonzaemon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":1,"idx":14,"en":"BlitzGreymon","zh":"電光暴龍獸","stage":6,"attr":"Virus","power":170,"energy":50,"minW":50,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":48,"evo":[{"to":"Omnimon Alter-S","version":2,"jogress":"CresGarurumon"}]},{"ver":1,"idx":15,"en":"BanchoMamemon","zh":"番長豆豆獸","stage":6,"attr":"Data","power":150,"energy":50,"minW":5,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":40,"evo":[]},{"ver":1,"idx":16,"en":"ShinMonzaemon","zh":"真熊仔獸","stage":6,"attr":"Vaccine","power":170,"energy":50,"minW":40,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":8,"evo":[]},{"ver":1,"idx":17,"en":"Omnimon Alter-S","zh":"奧米加獸 Alter-S","stage":6,"attr":"Virus","power":200,"energy":50,"minW":40,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":66,"strength":66,"poop":120,"heal":1,"atk":16,"evo":[]},{"ver":2,"idx":0,"en":"Punimon","zh":"浮游獸","stage":1,"attr":"Free","power":0,"energy":0,"minW":5,"time":10,"sleeps":null,"wakes":null,"hunger":3,"strength":3,"poop":3,"heal":0,"atk":0,"evo":[{"to":"Tsunomon"}]},{"ver":2,"idx":1,"en":"Tsunomon","zh":"獨角獸","stage":2,"attr":"Free","power":0,"energy":0,"minW":10,"time":720,"sleeps":"20:00","wakes":"08:00","hunger":30,"strength":30,"poop":60,"heal":1,"atk":0,"evo":[{"to":"Gabumon","mistakes":[0,3]},{"to":"Elecmon","mistakes":[4,999999]}]},{"ver":2,"idx":2,"en":"Gabumon","zh":"加布獸","stage":3,"attr":"Data","power":30,"energy":20,"minW":20,"time":1440,"sleeps":"21:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":1,"evo":[{"to":"Kabuterimon","training":[48,999999],"mistakes":[0,3]},{"to":"Garurumon","training":[5,31],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[4,5]},{"to":"Angemon","training":[0,47],"mistakes":[0,3]},{"to":"Frigimon","training":[32,999999],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[6,999999]},{"to":"Vegiemon","training":[0,4],"mistakes":[4,999999]},{"to":"Vegiemon","mistakes":[4,999999],"overfeed":[0,2]},{"to":"Vegiemon","training":[5,31],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[0,3]},{"to":"Vegiemon","training":[5,31],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[6,999999]},{"to":"Vegiemon","training":[32,999999],"mistakes":[4,999999],"overfeed":[3,999999],"sleep_disturbances":[0,5]}]},{"ver":2,"idx":3,"en":"Elecmon","zh":"電力獸","stage":3,"attr":"Data","power":25,"energy":20,"minW":20,"time":1440,"sleeps":"22:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":4,"evo":[{"to":"Birdramon","training":[0,47],"mistakes":[0,3]},{"to":"Whamon (Champion)","training":[32,999999],"mistakes":[4,999999],"overfeed":[6,999999],"sleep_disturbances":[4,999999]},{"to":"Angemon","training":[48,999999],"mistakes":[0,3]},{"to":"Frigimon","training":[8,31],"mistakes":[4,999999],"overfeed":[0,5],"sleep_disturbances":[6,999999]},{"to":"Vegiemon","training":[0,7],"mistakes":[4,999999]},{"to":"Vegiemon","training":[32,999999],"mistakes":[4,999999],"overfeed":[0,5]},{"to":"Vegiemon","training":[8,31],"mistakes":[4,999999],"overfeed":[6,999999]},{"to":"Vegiemon","training":[32,999999],"mistakes":[4,999999],"sleep_disturbances":[0,3]},{"to":"Vegiemon","training":[8,31],"mistakes":[4,999999],"sleep_disturbances":[0,5]}]},{"ver":2,"idx":4,"en":"Kabuterimon","zh":"比多獸","stage":4,"attr":"Vaccine","power":50,"energy":30,"minW":30,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":3,"evo":[{"to":"SkullGreymon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":2,"idx":5,"en":"Garurumon","zh":"加魯魯獸","stage":4,"attr":"Vaccine","power":45,"energy":30,"minW":20,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":48,"poop":120,"heal":2,"atk":3,"evo":[{"to":"MetalMamemon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":2,"idx":6,"en":"Angemon","zh":"天使獸","stage":4,"attr":"Vaccine","power":50,"energy":30,"minW":20,"time":2160,"sleeps":"00:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":6,"evo":[{"to":"SkullGreymon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":2,"idx":7,"en":"Frigimon","zh":"雪人獸","stage":4,"attr":"Vaccine","power":45,"energy":30,"minW":30,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":48,"strength":38,"poop":120,"heal":2,"atk":6,"evo":[{"to":"MetalMamemon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":2,"idx":8,"en":"Birdramon","zh":"巴多拉獸","stage":4,"attr":"Vaccine","power":50,"energy":30,"minW":30,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":1,"atk":5,"evo":[{"to":"SkullGreymon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":2,"idx":9,"en":"Whamon (Champion)","zh":"巨鯨獸","stage":4,"attr":"Vaccine","power":45,"energy":30,"minW":40,"time":2160,"sleeps":"21:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":9,"evo":[{"to":"MetalMamemon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":2,"idx":10,"en":"Vegiemon","zh":"蔬菜獸","stage":4,"attr":"Virus","power":40,"energy":30,"minW":10,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":28,"strength":28,"poop":120,"heal":3,"atk":15,"evo":[{"to":"Vademon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":2,"idx":11,"en":"SkullGreymon","zh":"喪屍暴龍獸","stage":5,"attr":"Virus","power":100,"energy":40,"minW":40,"time":2880,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":10,"evo":[{"to":"SkullMammothmon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":2,"idx":12,"en":"MetalMamemon","zh":"金屬豆豆獸","stage":5,"attr":"Data","power":85,"energy":40,"minW":5,"time":2880,"sleeps":"21:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":7,"evo":[{"to":"CresGarurumon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":2,"idx":13,"en":"Vademon","zh":"外星人獸","stage":5,"attr":"Virus","power":100,"energy":40,"minW":20,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":14,"evo":[{"to":"Ebemon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":2,"idx":14,"en":"SkullMammothmon","zh":"喪屍猛獁獸","stage":6,"attr":"Vaccine","power":170,"energy":50,"minW":5,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":11,"evo":[]},{"ver":2,"idx":15,"en":"CresGarurumon","zh":"新月加魯魯獸","stage":6,"attr":"Data","power":150,"energy":50,"minW":50,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":12,"evo":[{"to":"Omnimon Alter-S","version":1,"jogress":"BlitzGreymon"}]},{"ver":2,"idx":16,"en":"Ebemon","zh":"宇宙腦魔獸","stage":6,"attr":"Virus","power":170,"energy":50,"minW":30,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":21,"evo":[]},{"ver":2,"idx":17,"en":"Omnimon Alter-S","zh":"奧米加獸 Alter-S","stage":6,"attr":"Virus","power":200,"energy":50,"minW":40,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":66,"strength":66,"poop":120,"heal":1,"atk":16,"evo":[]},{"ver":3,"idx":0,"en":"Poyomon","zh":"浮球獸","stage":1,"attr":"Free","power":0,"energy":0,"minW":5,"time":10,"sleeps":null,"wakes":null,"hunger":3,"strength":3,"poop":3,"heal":0,"atk":0,"evo":[{"to":"Tokomon"}]},{"ver":3,"idx":1,"en":"Tokomon","zh":"迪哥獸","stage":2,"attr":"Free","power":0,"energy":0,"minW":10,"time":720,"sleeps":"20:00","wakes":"08:00","hunger":30,"strength":30,"poop":60,"heal":1,"atk":0,"evo":[{"to":"Patamon","mistakes":[0,3]},{"to":"Kunemon","mistakes":[4,999999]}]},{"ver":3,"idx":2,"en":"Patamon","zh":"巴達獸","stage":3,"attr":"Data","power":30,"energy":20,"minW":20,"time":1440,"sleeps":"21:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":1,"evo":[{"to":"Unimon","training":[32,999999],"mistakes":[0,3]},{"to":"Centarumon","training":[5,23],"mistakes":[4,999999],"overfeed":[2,999999],"sleep_disturbances":[0,2]},{"to":"Ogremon","training":[0,31],"mistakes":[0,3]},{"to":"Bakemon","training":[24,999999],"mistakes":[4,999999],"overfeed":[2,999999],"sleep_disturbances":[0,4]},{"to":"Sukamon","training":[0,4],"mistakes":[4,999999]},{"to":"Sukamon","mistakes":[4,999999],"overfeed":[0,1]},{"to":"Sukamon","mistakes":[4,999999],"sleep_disturbances":[5,999999]},{"to":"Sukamon","training":[5,23],"mistakes":[4,999999],"sleep_disturbances":[3,4]}]},{"ver":3,"idx":3,"en":"Kunemon","zh":"昆蟲獸","stage":3,"attr":"Virus","power":25,"energy":20,"minW":20,"time":1440,"sleeps":"22:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":4,"evo":[{"to":"Shellmon","training":[0,7],"mistakes":[0,3]},{"to":"Shellmon","training":[24,31],"mistakes":[0,3]},{"to":"Shellmon","training":[8,23],"mistakes":[0,3],"overfeed":[4,999999]},{"to":"Shellmon","training":[8,23],"mistakes":[0,3],"sleep_disturbances":[0,2]},{"to":"Drimogemon","training":[24,999999],"mistakes":[4,999999],"overfeed":[4,999999],"sleep_disturbances":[0,2]},{"to":"Ogremon","training":[32,999999],"mistakes":[0,3]},{"to":"Bakemon","training":[8,23],"mistakes":[0,3],"overfeed":[0,3],"sleep_disturbances":[3,999999]},{"to":"Sukamon","training":[0,23],"mistakes":[4,999999]},{"to":"Sukamon","mistakes":[4,999999],"overfeed":[0,3]},{"to":"Sukamon","mistakes":[4,999999],"sleep_disturbances":[3,999999]}]},{"ver":3,"idx":4,"en":"Unimon","zh":"獨角馬獸","stage":4,"attr":"Vaccine","power":50,"energy":30,"minW":30,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":3,"evo":[{"to":"Andromon","training":[0,31],"battles":[15,999999],"win_ratio":[80,100]},{"to":"Kimeramon","training":[32,999999],"battles":[15,999999],"win_ratio":[80,100]}]},{"ver":3,"idx":5,"en":"Centarumon","zh":"人馬獸","stage":4,"attr":"Data","power":45,"energy":30,"minW":28,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":2,"atk":3,"evo":[{"to":"Giromon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":3,"idx":6,"en":"Ogremon","zh":"奧加獸","stage":4,"attr":"Virus","power":50,"energy":30,"minW":20,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":6,"evo":[{"to":"Andromon","training":[0,31],"battles":[15,999999],"win_ratio":[80,100]},{"to":"Kimeramon","training":[32,999999],"battles":[15,999999],"win_ratio":[80,100]}]},{"ver":3,"idx":7,"en":"Bakemon","zh":"猛鬼獸","stage":4,"attr":"Virus","power":45,"energy":30,"minW":30,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":6,"evo":[{"to":"Giromon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":3,"idx":8,"en":"Shellmon","zh":"貝殼獸","stage":4,"attr":"Data","power":50,"energy":30,"minW":30,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":1,"atk":5,"evo":[{"to":"Andromon","training":[0,31],"battles":[15,999999],"win_ratio":[80,100]},{"to":"Kimeramon","training":[32,999999],"battles":[15,999999],"win_ratio":[80,100]}]},{"ver":3,"idx":9,"en":"Drimogemon","zh":"鑽地獸","stage":4,"attr":"Data","power":45,"energy":30,"minW":40,"time":2160,"sleeps":"21:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":5,"evo":[{"to":"Giromon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":3,"idx":10,"en":"Sukamon","zh":"大便獸","stage":4,"attr":"Virus","power":40,"energy":30,"minW":10,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":28,"strength":28,"poop":120,"heal":3,"atk":15,"evo":[{"to":"Etemon","training":[0,39],"battles":[15,999999],"win_ratio":[80,100]},{"to":"Kimeramon","training":[40,999999],"battles":[15,999999],"win_ratio":[80,100]}]},{"ver":3,"idx":11,"en":"Andromon","zh":"安杜路獸","stage":5,"attr":"Vaccine","power":100,"energy":40,"minW":20,"time":2880,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":2,"evo":[{"to":"HiAndromon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":3,"idx":12,"en":"Giromon","zh":"基洛獸","stage":5,"attr":"Vaccine","power":85,"energy":40,"minW":5,"time":2880,"sleeps":"21:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":7,"evo":[{"to":"Reapermon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":3,"idx":13,"en":"Etemon","zh":"猩猩獸","stage":5,"attr":"Virus","power":100,"energy":40,"minW":20,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":8,"evo":[{"to":"BanchoLeomon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":3,"idx":14,"en":"Kimeramon","zh":"奇美拉獸","stage":5,"attr":"Data","power":100,"energy":40,"minW":20,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":17,"evo":[{"to":"BanchoLeomon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]},{"to":"Millenniummon","version":5,"jogress":"Machinedramon"}]},{"ver":3,"idx":15,"en":"HiAndromon","zh":"高安杜路獸","stage":6,"attr":"Vaccine","power":150,"energy":50,"minW":30,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":30,"evo":[]},{"ver":3,"idx":16,"en":"Reapermon","zh":"死神獸","stage":6,"attr":"Virus","power":170,"energy":50,"minW":30,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":27,"evo":[]},{"ver":3,"idx":17,"en":"BanchoLeomon","zh":"番長獅子獸","stage":6,"attr":"Vaccine","power":180,"energy":50,"minW":25,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":6,"evo":[{"to":"Chaosmon","version":4,"jogress":"Darkdramon"}]},{"ver":3,"idx":18,"en":"Chaosmon","zh":"混沌獸","stage":6,"attr":"Vaccine","power":200,"energy":50,"minW":32,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":71,"evo":[]},{"ver":3,"idx":19,"en":"Millenniummon","zh":"千年獸","stage":6,"attr":"Virus","power":200,"energy":50,"minW":40,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":16,"evo":[]},{"ver":4,"idx":0,"en":"Yuramon","zh":"幼苗獸","stage":1,"attr":"Free","power":0,"energy":0,"minW":5,"time":10,"sleeps":null,"wakes":null,"hunger":3,"strength":3,"poop":3,"heal":0,"atk":0,"evo":[{"to":"Tanemon"}]},{"ver":4,"idx":1,"en":"Tanemon","zh":"種子獸","stage":2,"attr":"Free","power":0,"energy":0,"minW":10,"time":720,"sleeps":"20:00","wakes":"08:00","hunger":30,"strength":30,"poop":60,"heal":1,"atk":0,"evo":[{"to":"Biyomon","mistakes":[0,3]},{"to":"Palmon","mistakes":[4,999999]}]},{"ver":4,"idx":2,"en":"Biyomon","zh":"比丘獸","stage":3,"attr":"Vaccine","power":30,"energy":20,"minW":15,"time":1440,"sleeps":"21:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":1,"evo":[{"to":"Monochromon","training":[32,999999],"mistakes":[0,3]},{"to":"Kokatorimon","training":[5,23],"mistakes":[4,999999],"overfeed":[2,999999],"sleep_disturbances":[0,2]},{"to":"Leomon","training":[0,31],"mistakes":[0,3]},{"to":"Kuwagamon","training":[24,999999],"mistakes":[4,999999],"overfeed":[2,999999],"sleep_disturbances":[0,4]},{"to":"Nanimon","training":[0,4],"mistakes":[4,999999]},{"to":"Nanimon","mistakes":[4,999999],"overfeed":[0,1]},{"to":"Nanimon","mistakes":[4,999999],"sleep_disturbances":[5,999999]},{"to":"Nanimon","training":[5,23],"mistakes":[4,999999],"sleep_disturbances":[3,4]}]},{"ver":4,"idx":3,"en":"Palmon","zh":"巴魯獸","stage":3,"attr":"Data","power":25,"energy":20,"minW":15,"time":1440,"sleeps":"22:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":4,"evo":[{"to":"Coelamon","training":[0,7],"mistakes":[0,3]},{"to":"Coelamon","training":[24,31],"mistakes":[0,3]},{"to":"Coelamon","training":[8,23],"mistakes":[0,3],"overfeed":[4,999999]},{"to":"Coelamon","training":[8,23],"mistakes":[0,3],"sleep_disturbances":[0,2]},{"to":"Mojyamon","training":[24,999999],"mistakes":[4,999999],"overfeed":[4,999999],"sleep_disturbances":[0,2]},{"to":"Leomon","training":[32,999999],"mistakes":[0,3]},{"to":"Kuwagamon","training":[8,23],"mistakes":[0,3],"overfeed":[0,3],"sleep_disturbances":[3,999999]},{"to":"Nanimon","training":[0,23],"mistakes":[4,999999]},{"to":"Nanimon","mistakes":[4,999999],"overfeed":[0,3]},{"to":"Nanimon","mistakes":[4,999999],"sleep_disturbances":[3,999999]}]},{"ver":4,"idx":4,"en":"Monochromon","zh":"獨角龍獸","stage":4,"attr":"Data","power":50,"energy":30,"minW":40,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":3,"evo":[{"to":"Megadramon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":4,"idx":5,"en":"Kokatorimon","zh":"巨雞獸","stage":4,"attr":"Data","power":45,"energy":30,"minW":20,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":2,"atk":3,"evo":[{"to":"Piximon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":4,"idx":6,"en":"Leomon","zh":"獅子獸","stage":4,"attr":"Vaccine","power":50,"energy":30,"minW":20,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":6,"evo":[{"to":"Megadramon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":4,"idx":7,"en":"Kuwagamon","zh":"古加獸","stage":4,"attr":"Virus","power":45,"energy":30,"minW":40,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":6,"evo":[{"to":"Piximon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":4,"idx":8,"en":"Coelamon","zh":"腔棘魚獸","stage":4,"attr":"Data","power":50,"energy":30,"minW":20,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":1,"atk":5,"evo":[{"to":"Megadramon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":4,"idx":9,"en":"Mojyamon","zh":"毛人獸","stage":4,"attr":"Vaccine","power":45,"energy":30,"minW":20,"time":2160,"sleeps":"21:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":5,"evo":[{"to":"Piximon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":4,"idx":10,"en":"Nanimon","zh":"怪人獸","stage":4,"attr":"Virus","power":40,"energy":30,"minW":10,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":28,"strength":28,"poop":120,"heal":3,"atk":15,"evo":[{"to":"Digitamamon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":4,"idx":11,"en":"Megadramon","zh":"百萬龍獸","stage":5,"attr":"Virus","power":100,"energy":40,"minW":50,"time":2880,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":2,"evo":[{"to":"Darkdramon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":4,"idx":12,"en":"Piximon","zh":"妖精獸","stage":5,"attr":"Data","power":85,"energy":40,"minW":5,"time":2880,"sleeps":"21:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":7,"evo":[{"to":"Bloomlordmon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":4,"idx":13,"en":"Digitamamon","zh":"數碼蛋獸","stage":5,"attr":"Data","power":100,"energy":40,"minW":10,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":8,"evo":[{"to":"Gankoomon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":4,"idx":14,"en":"Darkdramon","zh":"暗黑龍獸","stage":6,"attr":"Virus","power":170,"energy":50,"minW":32,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":105,"evo":[{"to":"Chaosmon","version":3,"jogress":"BanchoLeomon"},{"to":"Chaosdramon","version":5,"jogress":"Machinedramon"}]},{"ver":4,"idx":15,"en":"Bloomlordmon","zh":"花開領主獸","stage":6,"attr":"Vaccine","power":150,"energy":50,"minW":30,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":42,"evo":[]},{"ver":4,"idx":16,"en":"Gankoomon","zh":"頑固獸","stage":6,"attr":"Data","power":170,"energy":50,"minW":28,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":6,"evo":[]},{"ver":4,"idx":17,"en":"Chaosdramon","zh":"混沌龍獸","stage":6,"attr":"Virus","power":200,"energy":50,"minW":50,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":66,"strength":66,"poop":120,"heal":1,"atk":30,"evo":[]},{"ver":4,"idx":18,"en":"Chaosmon","zh":"混沌獸","stage":6,"attr":"Vaccine","power":200,"energy":50,"minW":32,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":71,"evo":[]},{"ver":5,"idx":0,"en":"Zurumon","zh":"泡沫獸","stage":1,"attr":"Free","power":0,"energy":0,"minW":4,"time":10,"sleeps":null,"wakes":null,"hunger":3,"strength":3,"poop":3,"heal":0,"atk":0,"evo":[{"to":"Pagumon"}]},{"ver":5,"idx":1,"en":"Pagumon","zh":"柏古獸","stage":2,"attr":"Free","power":0,"energy":0,"minW":8,"time":720,"sleeps":"20:00","wakes":"08:00","hunger":30,"strength":30,"poop":60,"heal":1,"atk":0,"evo":[{"to":"Gazimon","mistakes":[0,3]},{"to":"Gizamon","mistakes":[4,999999]}]},{"ver":5,"idx":2,"en":"Gazimon","zh":"加支獸","stage":3,"attr":"Virus","power":30,"energy":20,"minW":15,"time":1440,"sleeps":"21:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":1,"evo":[{"to":"DarkTyrannomon","training":[32,999999],"mistakes":[0,3]},{"to":"Cyclonemon","training":[5,23],"mistakes":[4,999999],"overfeed":[2,999999],"sleep_disturbances":[0,2]},{"to":"Devidramon","training":[0,31],"mistakes":[0,3]},{"to":"Tuskmon","training":[24,999999],"mistakes":[4,999999],"overfeed":[2,999999],"sleep_disturbances":[0,4]},{"to":"Raremon","training":[0,4],"mistakes":[4,999999]},{"to":"Raremon","mistakes":[4,999999],"overfeed":[0,1]},{"to":"Raremon","mistakes":[4,999999],"sleep_disturbances":[5,999999]},{"to":"Raremon","training":[5,23],"mistakes":[4,999999],"sleep_disturbances":[3,4]}]},{"ver":5,"idx":3,"en":"Gizamon","zh":"基扎獸","stage":3,"attr":"Virus","power":25,"energy":20,"minW":15,"time":1440,"sleeps":"22:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":4,"evo":[{"to":"Flymon","training":[0,7],"mistakes":[0,3]},{"to":"Flymon","training":[24,31],"mistakes":[0,3]},{"to":"Flymon","training":[8,23],"mistakes":[0,3],"overfeed":[4,999999]},{"to":"Flymon","training":[8,23],"mistakes":[0,3],"sleep_disturbances":[0,2]},{"to":"Deltamon","training":[24,999999],"mistakes":[4,999999],"overfeed":[4,999999],"sleep_disturbances":[0,2]},{"to":"Devidramon","training":[32,999999],"mistakes":[0,3]},{"to":"Tuskmon","training":[8,23],"mistakes":[0,3],"overfeed":[0,3],"sleep_disturbances":[3,999999]},{"to":"Raremon","training":[0,23],"mistakes":[4,999999]},{"to":"Raremon","mistakes":[4,999999],"overfeed":[0,3]},{"to":"Raremon","mistakes":[4,999999],"sleep_disturbances":[3,999999]}]},{"ver":5,"idx":4,"en":"DarkTyrannomon","zh":"黑暗巨龍獸","stage":4,"attr":"Virus","power":50,"energy":30,"minW":40,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":3,"evo":[{"to":"MetalTyrannomon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":5,"idx":5,"en":"Cyclonemon","zh":"獨眼獸","stage":4,"attr":"Virus","power":45,"energy":30,"minW":40,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":2,"atk":3,"evo":[{"to":"Datamon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":5,"idx":6,"en":"Devidramon","zh":"惡魔龍獸","stage":4,"attr":"Virus","power":50,"energy":30,"minW":30,"time":2160,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":6,"evo":[{"to":"MetalTyrannomon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":5,"idx":7,"en":"Tuskmon","zh":"巨牙獸","stage":4,"attr":"Virus","power":45,"energy":30,"minW":40,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":6,"evo":[{"to":"Datamon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":5,"idx":8,"en":"Flymon","zh":"飛蟲獸","stage":4,"attr":"Virus","power":50,"energy":30,"minW":20,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":1,"atk":5,"evo":[{"to":"MetalTyrannomon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":5,"idx":9,"en":"Deltamon","zh":"三角獸","stage":4,"attr":"Virus","power":45,"energy":30,"minW":30,"time":2160,"sleeps":"21:00","wakes":"08:00","hunger":38,"strength":38,"poop":120,"heal":2,"atk":5,"evo":[{"to":"Datamon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":5,"idx":10,"en":"Raremon","zh":"稀有獸","stage":4,"attr":"Virus","power":40,"energy":30,"minW":20,"time":2160,"sleeps":"22:00","wakes":"08:00","hunger":28,"strength":28,"poop":120,"heal":3,"atk":15,"evo":[{"to":"ExTyrannomon","battles":[15,999999],"win_ratio":[80,100]}]},{"ver":5,"idx":11,"en":"MetalTyrannomon","zh":"金屬巨龍獸","stage":5,"attr":"Virus","power":100,"energy":40,"minW":40,"time":2880,"sleeps":"22:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":2,"evo":[{"to":"Machinedramon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":5,"idx":12,"en":"Datamon","zh":"分子獸","stage":5,"attr":"Virus","power":85,"energy":40,"minW":5,"time":2880,"sleeps":"21:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":7,"evo":[{"to":"Raidenmon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":5,"idx":13,"en":"ExTyrannomon","zh":"EX巨龍獸","stage":5,"attr":"Vaccine","power":100,"energy":40,"minW":40,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":1,"atk":8,"evo":[{"to":"Gaiomon","battles":[15,999999],"win_ratio":[80,100],"mistakes":[0,1]}]},{"ver":5,"idx":14,"en":"Machinedramon","zh":"無限龍獸","stage":6,"attr":"Virus","power":170,"energy":50,"minW":50,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":30,"evo":[{"to":"Millenniummon","version":3,"jogress":"Kimeramon"},{"to":"Chaosdramon","version":4,"jogress":"Darkdramon"}]},{"ver":5,"idx":15,"en":"Raidenmon","zh":"雷神獸","stage":6,"attr":"Virus","power":150,"energy":50,"minW":50,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":57,"evo":[]},{"ver":5,"idx":16,"en":"Gaiomon","zh":"蓋歐獸","stage":6,"attr":"Virus","power":180,"energy":50,"minW":38,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":48,"strength":48,"poop":120,"heal":2,"atk":31,"evo":[]},{"ver":5,"idx":17,"en":"Millenniummon","zh":"千年獸","stage":6,"attr":"Virus","power":200,"energy":50,"minW":40,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":59,"strength":59,"poop":120,"heal":1,"atk":16,"evo":[]},{"ver":5,"idx":18,"en":"Chaosdramon","zh":"混沌龍獸","stage":6,"attr":"Virus","power":200,"energy":50,"minW":50,"time":2880,"sleeps":"23:00","wakes":"08:00","hunger":66,"strength":66,"poop":120,"heal":1,"atk":30,"evo":[]}],"enemies":{"1":[{"stage":1,"round":1,"char":3,"power":15},{"stage":1,"round":2,"char":2,"power":19},{"stage":1,"round":3,"char":7,"power":23},{"stage":2,"round":1,"char":10,"power":19},{"stage":2,"round":2,"char":9,"power":23},{"stage":2,"round":3,"char":6,"power":28},{"stage":3,"round":1,"char":5,"power":28},{"stage":3,"round":2,"char":8,"power":37},{"stage":3,"round":3,"char":4,"power":45},{"stage":4,"round":1,"char":9,"power":45},{"stage":4,"round":2,"char":7,"power":55},{"stage":4,"round":3,"char":6,"power":65},{"stage":4,"round":4,"char":12,"power":80},{"stage":5,"round":1,"char":8,"power":55},{"stage":5,"round":2,"char":5,"power":70},{"stage":5,"round":3,"char":4,"power":85},{"stage":5,"round":4,"char":11,"power":105},{"stage":6,"round":1,"char":7,"power":65},{"stage":6,"round":2,"char":12,"power":80},{"stage":6,"round":3,"char":13,"power":95},{"stage":6,"round":4,"char":15,"power":120},{"stage":7,"round":1,"char":10,"power":75},{"stage":7,"round":2,"char":11,"power":90},{"stage":7,"round":3,"char":13,"power":110},{"stage":7,"round":4,"char":14,"power":130},{"stage":7,"round":5,"char":16,"power":145},{"stage":8,"round":1,"char":11,"power":85},{"stage":8,"round":2,"char":15,"power":100},{"stage":8,"round":3,"char":16,"power":135},{"stage":8,"round":4,"char":14,"power":160},{"stage":8,"round":5,"char":17,"power":220}],"2":[{"stage":1,"round":1,"char":3,"power":15},{"stage":1,"round":2,"char":2,"power":19},{"stage":1,"round":3,"char":7,"power":23},{"stage":2,"round":1,"char":10,"power":19},{"stage":2,"round":2,"char":9,"power":23},{"stage":2,"round":3,"char":6,"power":28},{"stage":3,"round":1,"char":5,"power":28},{"stage":3,"round":2,"char":8,"power":37},{"stage":3,"round":3,"char":4,"power":45},{"stage":4,"round":1,"char":9,"power":45},{"stage":4,"round":2,"char":7,"power":55},{"stage":4,"round":3,"char":6,"power":65},{"stage":4,"round":4,"char":12,"power":80},{"stage":5,"round":1,"char":8,"power":55},{"stage":5,"round":2,"char":5,"power":70},{"stage":5,"round":3,"char":4,"power":85},{"stage":5,"round":4,"char":11,"power":105},{"stage":6,"round":1,"char":7,"power":65},{"stage":6,"round":2,"char":12,"power":80},{"stage":6,"round":3,"char":13,"power":95},{"stage":6,"round":4,"char":15,"power":120},{"stage":7,"round":1,"char":10,"power":75},{"stage":7,"round":2,"char":11,"power":90},{"stage":7,"round":3,"char":13,"power":110},{"stage":7,"round":4,"char":14,"power":130},{"stage":7,"round":5,"char":16,"power":145},{"stage":8,"round":1,"char":11,"power":85},{"stage":8,"round":2,"char":14,"power":100},{"stage":8,"round":3,"char":16,"power":135},{"stage":8,"round":4,"char":15,"power":160},{"stage":8,"round":5,"char":17,"power":220}],"3":[{"stage":1,"round":1,"char":3,"power":10},{"stage":1,"round":2,"char":2,"power":14},{"stage":1,"round":3,"char":7,"power":18},{"stage":2,"round":1,"char":10,"power":14},{"stage":2,"round":2,"char":9,"power":18},{"stage":2,"round":3,"char":6,"power":23},{"stage":3,"round":1,"char":5,"power":23},{"stage":3,"round":2,"char":8,"power":32},{"stage":3,"round":3,"char":4,"power":42},{"stage":4,"round":1,"char":9,"power":45},{"stage":4,"round":2,"char":7,"power":55},{"stage":4,"round":3,"char":12,"power":65},{"stage":4,"round":4,"char":14,"power":80},{"stage":5,"round":1,"char":8,"power":55},{"stage":5,"round":2,"char":5,"power":70},{"stage":5,"round":3,"char":4,"power":85},{"stage":5,"round":4,"char":11,"power":105},{"stage":6,"round":1,"char":7,"power":65},{"stage":6,"round":2,"char":12,"power":80},{"stage":6,"round":3,"char":13,"power":95},{"stage":6,"round":4,"char":16,"power":120},{"stage":7,"round":1,"char":10,"power":75},{"stage":7,"round":2,"char":11,"power":90},{"stage":7,"round":3,"char":13,"power":110},{"stage":7,"round":4,"char":17,"power":135},{"stage":7,"round":5,"char":18,"power":170},{"stage":8,"round":1,"char":14,"power":85},{"stage":8,"round":2,"char":16,"power":100},{"stage":8,"round":3,"char":17,"power":135},{"stage":8,"round":4,"char":15,"power":160},{"stage":8,"round":5,"char":19,"power":220}],"4":[{"stage":1,"round":1,"char":3,"power":10},{"stage":1,"round":2,"char":2,"power":14},{"stage":1,"round":3,"char":7,"power":18},{"stage":2,"round":1,"char":10,"power":14},{"stage":2,"round":2,"char":9,"power":18},{"stage":2,"round":3,"char":6,"power":23},{"stage":3,"round":1,"char":5,"power":23},{"stage":3,"round":2,"char":8,"power":32},{"stage":3,"round":3,"char":4,"power":42},{"stage":4,"round":1,"char":9,"power":45},{"stage":4,"round":2,"char":7,"power":55},{"stage":4,"round":3,"char":6,"power":65},{"stage":4,"round":4,"char":12,"power":80},{"stage":5,"round":1,"char":8,"power":55},{"stage":5,"round":2,"char":5,"power":70},{"stage":5,"round":3,"char":4,"power":85},{"stage":5,"round":4,"char":11,"power":105},{"stage":6,"round":1,"char":7,"power":65},{"stage":6,"round":2,"char":12,"power":80},{"stage":6,"round":3,"char":13,"power":95},{"stage":6,"round":4,"char":15,"power":120},{"stage":7,"round":1,"char":10,"power":75},{"stage":7,"round":2,"char":11,"power":90},{"stage":7,"round":3,"char":13,"power":110},{"stage":7,"round":4,"char":16,"power":135},{"stage":7,"round":5,"char":17,"power":170},{"stage":8,"round":1,"char":11,"power":85},{"stage":8,"round":2,"char":15,"power":100},{"stage":8,"round":3,"char":16,"power":135},{"stage":8,"round":4,"char":14,"power":160},{"stage":8,"round":5,"char":18,"power":220}],"5":[{"stage":1,"round":1,"char":3,"power":10},{"stage":1,"round":2,"char":2,"power":14},{"stage":1,"round":3,"char":7,"power":18},{"stage":2,"round":1,"char":10,"power":14},{"stage":2,"round":2,"char":9,"power":18},{"stage":2,"round":3,"char":6,"power":23},{"stage":3,"round":1,"char":5,"power":23},{"stage":3,"round":2,"char":8,"power":32},{"stage":3,"round":3,"char":4,"power":42},{"stage":4,"round":1,"char":9,"power":45},{"stage":4,"round":2,"char":7,"power":55},{"stage":4,"round":3,"char":6,"power":65},{"stage":4,"round":4,"char":12,"power":80},{"stage":5,"round":1,"char":8,"power":55},{"stage":5,"round":2,"char":5,"power":70},{"stage":5,"round":3,"char":4,"power":85},{"stage":5,"round":4,"char":11,"power":105},{"stage":6,"round":1,"char":7,"power":65},{"stage":6,"round":2,"char":12,"power":80},{"stage":6,"round":3,"char":13,"power":95},{"stage":6,"round":4,"char":15,"power":120},{"stage":7,"round":1,"char":10,"power":75},{"stage":7,"round":2,"char":11,"power":90},{"stage":7,"round":3,"char":13,"power":110},{"stage":7,"round":4,"char":16,"power":135},{"stage":7,"round":5,"char":18,"power":170},{"stage":8,"round":1,"char":11,"power":85},{"stage":8,"round":2,"char":15,"power":100},{"stage":8,"round":3,"char":16,"power":135},{"stage":8,"round":4,"char":14,"power":160},{"stage":8,"round":5,"char":17,"power":220}]},"atkIds":[0,1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,21,27,30,31,40,42,48,57,71,105]};
+var MONS=DATA.mons, ENEMIES=DATA.enemies, ATKIDS=DATA.atkIds;
+var STAGE_ZH={1:'幼年期 I',2:'幼年期 II',3:'成長期',4:'成熟期',5:'完全體',6:'究極體'};
+var ATTR_ZH={Vaccine:'疫苗種',Data:'資料種',Virus:'病毒種',Free:'自由種'};
+function $(id){return document.getElementById(id);}
+function mon(ver,idx){for(var i=0;i<MONS.length;i++)if(MONS[i].ver===ver&&MONS[i].idx===idx)return MONS[i];return null;}
+function monByEn(ver,en){for(var i=0;i<MONS.length;i++)if(MONS[i].ver===ver&&MONS[i].en===en)return MONS[i];return null;}
+function sprStyle(m,frame){return 'background-image:url(assets/m/v'+m.ver+'-'+m.idx+'.png);background-position-x:'+(frame/14*100)+'%';}
+function setSpr(el,m,frame){el.style.backgroundImage='url(assets/m/v'+m.ver+'-'+m.idx+'.png)';el.style.backgroundPositionX=(frame/14*100)+'%';}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+function fmtTime(min){if(min<60)return Math.round(min)+' 分鐘';if(min<1440)return (min/60)+' 小時';return (min/1440)+' 天';}
+function fmtClock(c){c=((c%1440)+1440)%1440;var h=Math.floor(c/60),m=Math.floor(c%60);return (h<10?'0':'')+h+':'+(m<10?'0':'')+m;}
+function parseClock(s){if(!s)return null;var p=s.split(':');return (+p[0])*60+(+p[1]);}
+
+/* ---------- 狀態 ---------- */
+var SAVE_KEY='dmc-full-v1';
+var S=null;
+function freshState(){
+  return {pet:null,seen:[],log:[],speed:30,sound:true,soundV2:true};
+}
+function newPet(ver){
+  var baby=mon(ver,0);
+  return {ver:ver,idx:0,ageMin:0,stageMin:0,clock:480,hunger:4,strength:4,weight:baby.minW,
+    energy:0,poop:0,sick:false,injured:false,sleeping:false,lightsOn:true,dead:false,boarding:false,boardingSince:0,
+    counters:{mistakes:0,training:0,overfeed:0,sleep:0,battles:0,wins:0},
+    tHunger:0,tStrength:0,tPoop:0,callMin:-1,callCounted:false,sickMin:0,injuredMin:0,starveMin:0,
+    lightsWarned:false,battleRound:1,totalBattles:0,totalWins:0,lastReal:Date.now()};
+}
+function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(S));}catch(e){}}
+function load(){
+  try{var raw=localStorage.getItem(SAVE_KEY);if(raw){S=JSON.parse(raw);delete S.round;
+    /* 蜂鳴器音效上線：舊存檔預設改為開啟（之後自己關掉會記住） */
+    if(!S.soundV2){S.sound=true;S.soundV2=true;}
+    if(S.pet){/* 舊版「備份」相容成寄放 */
+      if(S.pet.backup&&!S.pet.boarding){S.pet.boarding=true;S.pet.boardingSince=S.pet.lastReal||Date.now();}
+      delete S.pet.backup;
+      if(typeof S.pet.boarding!=='boolean')S.pet.boarding=false;
+      if(S.pet.boarding&&!S.pet.boardingSince)S.pet.boardingSince=S.pet.lastReal||Date.now();
+    }
+    return;}}catch(e){}
+  S=freshState();
+}
+function petMon(){return S.pet?mon(S.pet.ver,S.pet.idx):null;}
+function isBoarding(){return !!(S.pet&&S.pet.boarding&&!S.pet.dead);}
+function fmtDuration(ms){
+  var sec=Math.max(0,Math.floor(ms/1000));
+  var d=Math.floor(sec/86400),h=Math.floor(sec%86400/3600),mi=Math.floor(sec%3600/60),se=sec%60;
+  function pad(n){return (n<10?'0':'')+n;}
+  if(d>0)return d+' 天 '+h+' 小時 '+mi+' 分';
+  if(h>0)return h+' 小時 '+mi+' 分 '+pad(se)+' 秒';
+  if(mi>0)return mi+' 分 '+pad(se)+' 秒';
+  return se+' 秒';
+}
+function boardingElapsed(){return isBoarding()?fmtDuration(Date.now()-(S.pet.boardingSince||Date.now())):'';}
+function startBoarding(){
+  var p=S.pet;if(!p||p.dead||p.boarding)return;
+  if(battling||mash){toast('對打／訓練進行中，先等這場結束再寄放。');return;}
+  p.boarding=true;p.boardingSince=Date.now();p.lastReal=Date.now();
+  addLog(petMon().zh+' 已寄放，成長、飢餓、照顧失誤與生病死亡全部凍結。');
+  toast('已寄放 💤 下班回來按「接回來」就好，離線不會結算。');
+  sfx('sleep');save();renderAll();
+}
+function endBoarding(){
+  var p=S.pet;if(!p||!p.boarding)return;
+  var dur=boardingElapsed();
+  p.boarding=false;p.boardingSince=0;p.lastReal=Date.now();
+  addLog(petMon().zh+' 接回來了（寄放了 '+dur+'，期間時間凍結）。');
+  toast('接回來了！寄放了 '+dur+'，狀態跟寄放前一樣。');
+  sfx('wake');save();renderAll();
+}
+function addLog(msg){
+  var t=S.pet?('第'+(Math.floor(S.pet.ageMin/1440)+1)+'天 '+fmtClock(S.pet.clock)):'--:--';
+  S.log.unshift({t:t,msg:msg});if(S.log.length>120)S.log.length=120;
+}
+function markSeen(m){var k=m.ver+'-'+m.idx;if(S.seen.indexOf(k)<0)S.seen.push(k);}
+var toastTimer=null;
+function toast(msg){var el=$('toast');el.textContent=msg;el.style.display='block';
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){el.style.display='none';},6000);}
+/* ---------- 蜂鳴器音效（仿實體機） ----------
+   實體機沒有背景音樂、沒有和聲，只有單聲道壓電蜂鳴器：
+   方波、音量全程恆定、開關聲乾脆截斷，平常完全安靜。
+   每個事件是一串短嗶聲；新聲音會打斷舊的，跟原機單一蜂鳴器一樣。 */
+var audioCtx=null,audioMaster=null,audioUnlocked=false,activeOscs=[],lastSfxAt=0,lastCallAt=0;
+function ensureAudio(){
+  if(!S.sound)return false;
+  /* 瀏覽器規定要先有使用者操作才能出聲；離線結算／自動事件不先建 context，
+     免得解鎖後把排隊的舊聲音一次爆出來 */
+  if(!audioUnlocked&&!(window.navigator&&navigator.userActivation&&navigator.userActivation.isActive))return false;
+  try{
+    if(!audioCtx){
+      audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+      var hp=audioCtx.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;
+      var lp=audioCtx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;
+      audioMaster=audioCtx.createGain();audioMaster.gain.value=0.055;
+      audioMaster.connect(hp);hp.connect(lp);lp.connect(audioCtx.destination);
+    }
+    if(audioCtx.state==='suspended')audioCtx.resume();
+    return true;
+  }catch(e){return false;}
+}
+/* 音符格式：[頻率, 秒, 間隔秒]；頻率寫 [起,訖] 是滑音（攻擊聲）；0 是休止 */
+var SFX={
+  select:[[1975,0.05,0]],                                   /* A 換圖示 */
+  confirm:[[2637,0.06,0]],                                  /* B 確定 */
+  cancel:[[1318,0.07,0]],                                   /* C 取消 */
+  soundOn:[[1568,0.07,0.03],[2093,0.12,0]],
+  error:[[466,0.11,0.04],[466,0.16,0]],
+  refuse:[[740,0.09,0.05],[587,0.14,0]],                    /* 吃飽硬餵／拒絕 */
+  eat:[[988,0.06,0.05],[880,0.06,0.05],[988,0.06,0.05],[1318,0.1,0]], /* 咀嚼 */
+  flush:[[1568,0.07,0.02],[1318,0.07,0.02],[1046,0.07,0.02],[784,0.14,0]],
+  lightsOff:[[1568,0.08,0.04],[1046,0.14,0]],
+  lightsOn:[[1046,0.08,0.04],[1568,0.14,0]],
+  heal:[[880,0.07,0.04],[1174,0.07,0.04],[1568,0.16,0]],
+  ready:[[1568,0.08,0.05],[2093,0.14,0]],
+  success:[[1318,0.09,0.04],[1568,0.09,0.04],[2093,0.22,0]],
+  fail:[[587,0.14,0.05],[466,0.22,0]],
+  encounter:[[2093,0.08,0.05],[2093,0.08,0.05],[2637,0.18,0]],
+  atkMe:[[[880,2349],0.16,0]],
+  atkFoe:[[[2349,880],0.16,0]],
+  hit:[[392,0.09,0.02],[330,0.12,0]],
+  win:[[1568,0.1,0.04],[1975,0.1,0.04],[2349,0.1,0.04],[3135,0.3,0]],
+  lose:[[988,0.13,0.05],[784,0.13,0.05],[587,0.28,0]],
+  crack:[[659,0.05,0.16],[659,0.05,0.16],[880,0.08,0]],
+  birth:[[1318,0.09,0.04],[1568,0.09,0.04],[1975,0.09,0.04],[2637,0.26,0]],
+  evo:[[1046,0.1,0.03],[1318,0.1,0.03],[1568,0.1,0.03],[2093,0.14,0.07],
+       [1046,0.1,0.03],[1318,0.1,0.03],[1568,0.1,0.03],[2637,0.42,0]],
+  death:[[988,0.22,0.09],[880,0.22,0.09],[740,0.22,0.09],[587,0.55,0]],
+  call:[[2093,0.09,0.07],[2093,0.09,0.07],[2093,0.14,0]], /* 呼叫：重複嗶到有人理 */
+  sleep:[[1318,0.11,0.06],[988,0.2,0]],
+  wake:[[988,0.09,0.05],[1318,0.09,0.05],[1760,0.18,0]]
+};
+function stopSfx(){
+  activeOscs.forEach(function(o){try{o.stop();}catch(e){}});
+  activeOscs=[];
+}
+function sfx(name,arg){
+  if(!S.sound||!ensureAudio())return;
+  var seq;
+  if(name==='trainHit'){var f=1174+Math.min(arg||0,24)*36;seq=[[f,0.045,0]];}
+  else seq=SFX[name];
+  if(!seq)return;
+  stopSfx(); /* 單一蜂鳴器：新聲打斷舊聲 */
+  lastSfxAt=Date.now();
+  var t=audioCtx.currentTime+0.01;
+  seq.forEach(function(n){
+    var dur=n[1],gap=n[2]||0;
+    if(n[0]){
+      var o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='square';
+      if(Array.isArray(n[0])){
+        o.frequency.setValueAtTime(n[0][0],t);
+        o.frequency.exponentialRampToValueAtTime(n[0][1],t+dur);
+      }else o.frequency.value=n[0];
+      /* 恆定音量、乾脆開關：只留 3ms 防爆音的邊 */
+      g.gain.setValueAtTime(0,t);
+      g.gain.linearRampToValueAtTime(1,t+0.003);
+      g.gain.setValueAtTime(1,t+Math.max(0.004,dur-0.005));
+      g.gain.linearRampToValueAtTime(0,t+dur);
+      o.connect(g);g.connect(audioMaster);
+      o.start(t);o.stop(t+dur+0.02);
+      activeOscs.push(o);
+      o.onended=function(){var i=activeOscs.indexOf(o);if(i>=0)activeOscs.splice(i,1);};
+    }
+    t+=dur+gap;
+  });
+}
+function setSound(on){
+  S.sound=on;S.soundV2=true;
+  if(!on)stopSfx();
+  save();renderSoundPill();
+  if(on)sfx('soundOn'); /* 原機開音效會嗶一聲確認，關掉則安靜 */
+}
+function renderSoundPill(){
+  var b=$('soundPill');if(!b)return;
+  b.textContent=S.sound?'🔊 音效':'🔇 靜音';
+  b.classList.toggle('off',!S.sound);
+  b.setAttribute('aria-label',S.sound?'音效開，點按關閉':'音效關，點按開啟');
+}
+
+/* ---------- 進化判定（照資料庫路線順序，第一條符合的成立） ---------- */
+function winRatio(c){return c.battles?Math.round(c.wins/c.battles*100):0;}
+function routeConds(r){
+  var out=[];
+  if(r.mistakes)out.push({key:'mistakes',label:'照顧失誤',range:r.mistakes,unit:'次'});
+  if(r.training)out.push({key:'training',label:'訓練次數',range:r.training,unit:'次'});
+  if(r.overfeed)out.push({key:'overfeed',label:'過量餵食',range:r.overfeed,unit:'次'});
+  if(r.sleep_disturbances)out.push({key:'sleep',label:'睡眠干擾',range:r.sleep_disturbances,unit:'次'});
+  if(r.battles)out.push({key:'battles',label:'戰鬥場次',range:r.battles,unit:'場'});
+  if(r.win_ratio)out.push({key:'win',label:'勝率',range:r.win_ratio,unit:'%'});
+  return out;
+}
+function counterVal(c,key){return key==='win'?winRatio(c):c[key];}
+function routeMatches(r,c){
+  if(r.jogress)return false;
+  return routeConds(r).every(function(cd){var v=counterVal(c,cd.key);return v>=cd.range[0]&&v<=cd.range[1];});
+}
+function evolveTo(target,reason){
+  var p=S.pet,old=petMon();
+  p.idx=target.idx;p.stageMin=0;p.battleRound=1;
+  p.counters={mistakes:0,training:0,overfeed:0,sleep:0,battles:0,wins:0};
+  p.weight=Math.max(target.minW,Math.round((p.weight+target.minW)/2));
+  p.energy=target.energy;p.sick=false;p.injured=false;p.sickMin=0;p.injuredMin=0;
+  p.hunger=Math.max(p.hunger,2);p.strength=Math.max(p.strength,2);
+  p.callMin=-1;p.callCounted=false;
+  markSeen(target);
+  addLog(old.zh+' 進化成 '+target.zh+'！'+(reason?'（'+reason+'）':''));
+  sfx('evo');
+  playEvoAnim(old,target);
+  toast('進化！'+old.zh+' → '+target.zh+'（'+STAGE_ZH[target.stage]+'）');
+  save();renderAll();
+}
+function tryEvolve(){
+  var p=S.pet,m=petMon();
+  if(!p||p.dead||p.sleeping||p.boarding)return false;
+  if(p.stageMin<m.time)return false;
+  for(var i=0;i<m.evo.length;i++){
+    var r=m.evo[i];
+    if(routeMatches(r,p.counters)){
+      var t=monByEn(p.ver,r.to);
+      if(t){evolveTo(t,'條件達成');return true;}
+    }
+  }
+  return false;
+}
+function die(reason){
+  var p=S.pet,m=petMon();
+  p.dead=true;p.sleeping=false;
+  addLog(m.zh+' 過世了（'+reason+'），享年 '+(Math.floor(p.ageMin/1440)+1)+' 天。');
+  toast(m.zh+' 過世了：'+reason+'。可以領一顆新蛋重新開始。');
+  sfx('death');
+  save();renderAll();
+}
+
+/* ---------- 時間推進 ---------- */
+function isSleepTime(m,clock){
+  var s=parseClock(m.sleeps),w=parseClock(m.wakes);
+  if(s===null)return false;
+  if(s<w)return clock>=s&&clock<w;
+  return clock>=s||clock<w;
+}
+function advance(dtMin){
+  var p=S.pet;
+  if(!p||p.dead||p.boarding)return;
+  var steps=Math.max(1,Math.ceil(dtMin/5)),step=dtMin/steps;
+  for(var i=0;i<steps;i++){
+    if(p.dead)break;
+    var m=petMon();
+    p.ageMin+=step;p.stageMin+=step;p.clock=(p.clock+step)%1440;
+    /* 睡眠 */
+    if(m.stage>=3&&isSleepTime(m,p.clock)){
+      if(!p.sleeping){
+        p.sleeping=true;
+        if(p.lightsOn&&!p.lightsWarned){
+          p.lightsWarned=true;
+          /* 延後判定：留燈 30 分鐘才算干擾，用 tLights 累計 */
+          p.tLights=0;
+        }
+        addLog(m.zh+' 睡著了'+(p.lightsOn?'（燈還亮著，記得關燈）':'')+'。');
+      }
+      if(p.lightsOn){
+        p.tLights=(p.tLights||0)+step;
+        if(p.tLights>=30&&!p.lightsCounted){
+          p.lightsCounted=true;
+          p.counters.sleep++;p.counters.mistakes++;
+          addLog('燈開著睡了太久，睡眠干擾 +1、照顧失誤 +1。');
+        }
+      }
+      p.energy=Math.min(m.energy,p.energy+step*0.5);
+    }else{
+      if(p.sleeping){p.sleeping=false;p.lightsWarned=false;p.lightsCounted=false;p.tLights=0;
+        addLog(m.zh+' 起床了。');}
+    }
+    if(!p.sleeping){
+      /* 飢餓 / 體力 */
+      p.tHunger+=step;
+      while(p.tHunger>=m.hunger){p.tHunger-=m.hunger;if(p.hunger>0)p.hunger--;}
+      p.tStrength+=step;
+      while(p.tStrength>=m.strength){p.tStrength-=m.strength;if(p.strength>0)p.strength--;}
+      /* 排泄 */
+      p.tPoop+=step;
+      while(p.tPoop>=m.poop){
+        p.tPoop-=m.poop;
+        if(p.poop<4)p.poop++;
+        if(p.poop>=2&&!p.sick&&Math.random()<0.3){
+          p.sick=true;p.sickMin=0;addLog(m.zh+' 在排泄物旁邊生病了！快治療。');
+        }
+      }
+    }
+    /* 呼叫與照顧失誤 */
+    var calling=!p.sleeping&&(p.hunger===0||p.strength===0||p.sick||p.injured);
+    if(calling){
+      if(p.callMin<0){p.callMin=0;p.callCounted=false;}
+      p.callMin+=step;
+      if(p.callMin>=Math.max(10,S.speed)&&!p.callCounted){
+        p.callCounted=true;p.counters.mistakes++;
+        addLog(m.zh+' 呼叫太久沒人理，照顧失誤 +1（目前 '+p.counters.mistakes+' 次）。');
+      }
+    }else{p.callMin=-1;p.callCounted=false;}
+    /* 健康惡化 */
+    if(p.sick){p.sickMin+=step;if(p.sickMin>=720){die('生病太久未治療');break;}}
+    if(p.injured){p.injuredMin+=step;if(p.injuredMin>=1440){die('受傷太久未治療');break;}}
+    if(p.hunger===0&&!p.sleeping){p.starveMin+=step;if(p.starveMin>=1440){die('餓太久');break;}}
+    else p.starveMin=0;
+    if(p.ageMin>=30*1440){die('壽命到了');break;}
+    if(tryEvolve()){/* 進化後以新形態繼續 */ }
+  }
+}
+
+/* ---------- 方型機渲染 ---------- */
+var ICONS=[
+ {id:'status',ic:'⚖️',label:'狀態'},{id:'feed',ic:'🍗',label:'餵食'},{id:'train',ic:'🏋️',label:'訓練'},
+ {id:'battle',ic:'⚔️',label:'對打'},{id:'jogress',ic:'🧬',label:'合體'},{id:'boarding',ic:'💤',label:'寄放'},
+ {id:'clean',ic:'🧹',label:'清理'},{id:'lights',ic:'🌙',label:'關燈'},{id:'heal',ic:'💉',label:'治療'},
+ {id:'dex',ic:'📖',label:'圖鑑'},{id:'log',ic:'📜',label:'日誌'},{id:'settings',ic:'⚙️',label:'設定'}];
+var curPanel='status',iconSel=0,eggSel=1,frameFlip=0,animFrame=null,animUntil=0,battling=false;
+function buildIcons(){
+  var top=$('iconTop'),bot=$('iconBottom');top.innerHTML='';bot.innerHTML='';
+  ICONS.forEach(function(it,i){
+    var b=document.createElement('button');
+    b.innerHTML='<span class="ic">'+it.ic+'</span>'+it.label;
+    b.setAttribute('aria-label',it.label);
+    b.onclick=function(){iconSel=i;openPanel(it.id);};
+    (i<6?top:bot).appendChild(b);
+  });
+}
+function markIcons(){
+  var btns=document.querySelectorAll('.icon-row button');
+  var p=S.pet;
+  btns.forEach(function(b,i){
+    b.classList.toggle('on',i===iconSel);
+    var alert=false;
+    if(p&&!p.dead&&!p.boarding){
+      if(ICONS[i].id==='feed'&&p.hunger===0)alert=true;
+      if(ICONS[i].id==='heal'&&(p.sick||p.injured))alert=true;
+      if(ICONS[i].id==='clean'&&p.poop>=1)alert=true;
+      if(ICONS[i].id==='lights'&&p.sleeping&&p.lightsOn)alert=true;
+    }
+    b.classList.toggle('alert',alert);
+  });
+}
+function currentFrame(){
+  var p=S.pet,m=petMon();
+  if(animFrame!==null&&Date.now()<animUntil)return animFrame;
+  if(!p)return frameFlip;
+  if(p.dead)return 0;
+  if(p.boarding||p.sleeping)return 11+frameFlip;
+  if(p.sick||p.injured)return 13;
+  if(p.hunger===0||p.strength===0)return frameFlip?3:0;
+  return frameFlip;
+}
+function playAnim(frames,ms){
+  var i=0;
+  animFrame=frames[0];animUntil=Date.now()+ms;
+  var iv=setInterval(function(){
+    i++;
+    if(i>=frames.length||Date.now()>=animUntil){clearInterval(iv);animFrame=null;renderStage();return;}
+    animFrame=frames[i];renderStage();
+  },Math.max(140,ms/frames.length));
+  renderStage();
+}
+function playEvoAnim(oldM,newM){
+  var box=$('stageBox');
+  box.style.backgroundImage='url(data:image/png;base64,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)';
+  var spr=$('petSpr');
+  spr.classList.add('shake');
+  var flip=false;
+  var iv=setInterval(function(){flip=!flip;setSpr(spr,flip?newM:oldM,0);},180);
+  setTimeout(function(){clearInterval(iv);spr.classList.remove('shake');renderStage();},1800);
+}
+function renderStage(){
+  var p=S.pet,m=petMon(),box=$('stageBox'),spr=$('petSpr');
+  var ver=p?p.ver:eggSel;
+  $('device').className='device'+(ver>1?' v'+ver:'');
+  $('verPill').textContent='Ver.'+ver;
+  if(!p){
+    box.className='stage-box';box.style.backgroundImage='url(data:image/png;base64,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)';
+    spr.style.backgroundImage='url(assets/egg'+eggSel+'.png)';
+    spr.style.backgroundSize='300% 100%';
+    spr.style.backgroundPositionX=(frameFlip/2*100)+'%';
+    $('lcdName').textContent='領一顆數碼蛋開始養成';
+    $('lcdSub').textContent='Ver.'+eggSel+' 數碼蛋・在下方選版本後孵化';
+    $('poops').innerHTML='';$('callBadge').style.display='none';$('badgeIc').style.display='none';$('boardingChip').style.display='none';
+    return;
+  }
+  spr.style.backgroundSize='1500% 100%';
+  if(p.dead){
+    box.className='stage-box night';box.style.backgroundImage='url(data:image/png;base64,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)';
+    spr.style.backgroundImage='url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABjUlEQVR42mNk+M9ANnBycsKqe9++fYwMdAJMDEMcDHkPsFCSbHp6exDJZs8+JEWIhEnr5DSahEY9MOqB4VoK4aqkBltlN5qEBhowIreFiKqkqAS2bd9GleQ0moSGRFvo/uP7WMUVZRVJUo8LWFlZwZPusWPHGEeT0JAthUityLw8vbAmm+tXrhO0+Hku9mQm2C3JQEpyGk1Cg7YUwlW5kNpGKm5FVIhWupoI9m4trOqvOVwjqXQaTUJDrlNPLXDM9RrB5FTdOwXObrXKwZqcRpPQsE9C0ZudEJWd7nOCyYnBFUn88vXRttDQbQsRM5xYUlxCkmXnLM4hklPVc8IlFY4k1FqcM5qEhta4EHKyaWlvgbMFRASw6v3w5gNWcaMTRliTB3IbiZiSZ7QUGm0LoXfqkdpCz0+/h7OX+u4bTUJDKwkhlzykljCkgt5qRCX43OI9wXaU1gEthtHm9KBMQsjJBnmcB6WDjzQ6jUsNRWA79vbSaEU2JJrTTo7UmQujFvjx4wf2pvXouNAgBQB2MpL6vj5qRgAAAABJRU5ErkJggg==)';
+    spr.style.backgroundSize='100% 100%';spr.style.backgroundPositionX='0%';
+    $('lcdName').textContent=m.zh+' 的墓碑';
+    $('lcdSub').textContent='享年 '+(Math.floor(p.ageMin/1440)+1)+' 天・領新蛋重新開始';
+    $('poops').innerHTML='';$('callBadge').style.display='none';$('badgeIc').style.display='none';$('boardingChip').style.display='none';
+    return;
+  }
+  var night=p.sleeping||p.clock>=1140||p.clock<360;
+  box.className='stage-box'+(battling?' battling':'')+(((p.sleeping&&!p.lightsOn)||p.boarding)?' night':'');
+  if(!battling&&Date.now()>=animUntil-1800)box.style.backgroundImage='url(assets/'+(night?'bg-night':'bg-day')+'.png)';
+  setSpr(spr,m,currentFrame());
+  var poopHtml='';
+  for(var i=0;i<p.poop;i++)poopHtml+='<img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAhElEQVR42mNk+M9AdZAdZQg3lYmBxoDmFrDg8trUZecZyQ0WZL1DP4gYsyPJD5aRkYoYkTMarpSgKMoBF7//+gfjoPIBfYMIF0AOIgEeDrj4+fsfGId/ELEQEyzIYO32fXB2sKLTf0LBNcxSEa5gQU45OIPL0wlr6hrGQYQrWIgBwyuIAJdjM8beVIsLAAAAAElFTkSuQmCC" alt="排泄物">';
+  $('poops').innerHTML=poopHtml;
+  var calling=!p.boarding&&!p.sleeping&&(p.hunger===0||p.strength===0||p.sick||p.injured);
+  $('callBadge').style.display=calling?'block':'none';
+  var chip=$('boardingChip');
+  chip.style.display=p.boarding?'block':'none';
+  if(p.boarding)chip.textContent='💤 寄放中・已寄放 '+boardingElapsed();
+  var badge=$('badgeIc');
+  if(p.boarding||p.sleeping){badge.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAATUlEQVR42mNk+M9AU8DEwDBqwXC3gAWZwyEbRXaa+vF4GePwDCJGUjMacjDiCpZhnIqoFSwjJIgoCZYRUhZREizDrCzikKF+ET28gggAQrEaMwiapakAAAAASUVORK5CYII=';badge.style.display='block';}
+  else if(p.sick||p.injured){badge.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAApElEQVR42mNk+M9AU8DEwDDELWDBJSEg6ERS4GmpesHZx06VMA6fIGJETkXIwdLTtoSg5pKqGILBNYxTkVfocazixrrb4Oxrt7Oxqgnxus8wAlIRMRnq2u1tIy0VIXvt/uPrcPb3H4hUERT5AxFETQi9nByKw7S4ZsRVo0lKJv/HFkTIQYEsPnyLa5xlkaKsJpKX58K9rGXW8x+bOIOZ1//hmYoAjtkzlrA6p0sAAAAASUVORK5CYII=';badge.style.display='block';}
+  else badge.style.display='none';
+  var state=p.boarding?('寄放中（已寄放 '+boardingElapsed()+'，時間凍結）'):p.sleeping?(p.lightsOn?'睡著了（燈還亮著！）':'睡覺中'):
+    p.sick?'生病了，快治療':p.injured?'受傷了，快治療':
+    p.hunger===0?'肚子餓了！':p.strength===0?'沒體力了！':'元氣滿滿';
+  $('lcdName').textContent=m.zh;
+  $('lcdSub').textContent=m.en+'・'+STAGE_ZH[m.stage]+'・第'+(Math.floor(p.ageMin/1440)+1)+'天 '+fmtClock(p.clock)+'・'+state+(p.poop>0?'・💩×'+p.poop:'');
+}
+function hearts(n){var s='';for(var i=0;i<4;i++)s+='<span class="'+(i<n?'':'off')+'">♥</span>';return '<span class="hearts">'+s+'</span>';}
+function evoCountdown(){
+  var p=S.pet,m=petMon();
+  if(!m.evo.length)return '已是最終形態';
+  var left=m.time-p.stageMin;
+  if(left>0)return '約 '+fmtTime(left)+' 後判定進化';
+  return '進化時間已到，條件達成即進化（看圖鑑）';
+}
+function renderBoardingBar(){
+  var bar=$('boardingBar'),p=S.pet,m=petMon();
+  if(!p||p.dead){bar.style.display='none';bar.innerHTML='';return;}
+  bar.style.display='flex';
+  if(p.boarding){
+    bar.className='boarding-bar on';
+    bar.innerHTML='<div class="bt"><b>💤 '+m.zh+' 寄放中</b>'+
+      '<span>已寄放 <span class="boarding-elapsed">'+boardingElapsed()+'</span>・成長／進化／飢餓／照顧失誤／生病死亡全凍結，關掉頁面也保留</span></div>'+
+      '<button class="back" id="boardingBackBtn">接回來</button>';
+    $('boardingBackBtn').onclick=endBoarding;
+  }else{
+    bar.className='boarding-bar';
+    bar.innerHTML='<div class="bt"><b>上班／出門沒空照顧？</b>'+
+      '<span>寄放期間時間凍結，不會餓、不會老、不算失誤，離線不結算</span></div>'+
+      '<button class="go" id="boardingGoBtn">上班寄放</button>';
+    $('boardingGoBtn').onclick=startBoarding;
+  }
+}
+function renderPanel(){
+  var el=$('panel'),p=S.pet,m=petMon();
+  if(!p||p.dead){renderEggPanel(el);return;}
+  if(p.boarding&&['status','boarding','log','settings'].indexOf(curPanel)<0){
+    el.innerHTML='<h3>💤 寄放中</h3><p>'+m.zh+' 正在寄放，已寄放 <span class="boarding-elapsed">'+boardingElapsed()+'</span>。'+
+    '成長與進化計時、飢餓體力、照顧失誤、生病與死亡全部凍結；接回來之後才會繼續。</p>'+
+    '<div class="act-row"><button class="primary" id="boardingBackBtn2">接回來，繼續養</button></div>';
+    $('boardingBackBtn2').onclick=endBoarding;
+    return;
+  }
+  if(curPanel==='status'){
+    var c=p.counters;
+    el.innerHTML=(p.boarding?'<h3>💤 寄放中・已寄放 <span class="boarding-elapsed">'+boardingElapsed()+'</span></h3><p>時間凍結中，下方數值是寄放前的狀態。按上方「接回來」繼續養。</p>':'')+'<h3>'+m.zh+' 的狀態</h3><p>'+m.en+'・'+STAGE_ZH[m.stage]+'・'+ATTR_ZH[m.attr]+'・Ver.'+p.ver+'<br>'+evoCountdown()+'</p>'+
+    '<div class="kv">'+
+    cell('飢餓',hearts(p.hunger))+cell('體力',hearts(p.strength))+
+    cell('體重',p.weight+' g（最低 '+m.minW+' g）')+
+    cell('戰鬥力',m.power+'（訓練加成 +'+trainBonus()+'）')+
+    cell('能量',Math.floor(p.energy)+' / '+m.energy)+
+    cell('年齡','第 '+(Math.floor(p.ageMin/1440)+1)+' 天')+cell('便便','💩×'+p.poop)+
+    cell('照顧失誤',c.mistakes+' 次')+cell('訓練',c.training+' 次')+
+    cell('過量餵食',c.overfeed+' 次')+cell('睡眠干擾',c.sleep+' 次')+
+    cell('本階段戰績',c.battles+' 場・勝率 '+winRatio(c)+'%')+
+    cell('睡眠時間',(m.sleeps?m.sleeps+' 睡・'+m.wakes+' 起':'不睡覺'))+
+    '</div><p style="margin-top:12px">上面六個計數就是進化條件的依據（本階段累計，進化後歸零）。點圖鑑看 '+m.zh+' 會往哪幾條路線走、目前達成什麼。</p>'+
+    '<div class="act-row"><button class="primary" id="stDex">看 '+m.zh+' 的進化路線</button></div>';
+    $('stDex').onclick=function(){sfx('confirm');openDex(p.ver,p.idx);};
+  }
+  else if(curPanel==='feed'){
+    el.innerHTML='<h3>餵食</h3><p>肉回復飢餓、蛋白質回復體力與能量。已經吃飽還硬餵會算「過量餵食」，影響進化分支。</p>'+
+    '<div class="kv">'+cell('飢餓',hearts(p.hunger))+cell('體力',hearts(p.strength))+cell('體重',p.weight+' g')+'</div>'+
+    '<div class="act-row"><button class="primary" id="feedMeat">餵肉（飢餓 +1）</button>'+
+    '<button id="feedProtein">蛋白質（體力 +1）</button></div>';
+    $('feedMeat').onclick=function(){feed('meat');};
+    $('feedProtein').onclick=function(){feed('protein');};
+  }
+  else if(curPanel==='train'){
+    el.innerHTML='<h3>訓練</h3><p>5 秒內連打按鈕 18 下以上算成功：訓練次數 +1、體重 -1，每 4 次訓練體力 +1。訓練次數是成長期進化的關鍵條件。</p>'+
+    '<div class="kv">'+cell('本階段訓練',p.counters.training+' 次')+cell('體重',p.weight+' g')+cell('體力',hearts(p.strength))+'</div>'+
+    '<div class="mash-zone"><button class="mash-btn" id="mashBtn">開始訓練</button>'+
+    '<div class="timer-bar"><i id="mashBar" style="width:100%"></i></div>'+
+    '<p id="mashInfo" style="margin:0">按「開始訓練」後連打！</p></div>';
+    $('mashBtn').onclick=startTrain;
+  }
+  else if(curPanel==='battle'){
+    var can=m.stage>=3&&!p.sleeping&&!p.sick&&p.energy>=5;
+    el.innerHTML='<h3>對打</h3><p>對手照資料庫敵人表（Ver.'+p.ver+'，依階段與回合）。每場耗能量 5，勝場與勝率決定完全體／究極體進化；輸了可能受傷。屬性相剋：疫苗＞病毒＞資料＞疫苗。</p>'+
+    '<div class="kv">'+cell('本階段戰績',p.counters.battles+' 場・'+p.counters.wins+' 勝')+
+    cell('勝率',winRatio(p.counters)+'%')+cell('能量',Math.floor(p.energy)+' / '+m.energy)+
+    cell('目前回合','第 '+p.battleRound+' 回合')+'</div>'+
+    '<div class="act-row"><button class="primary" id="battleBtn" '+(can?'':'disabled')+'>開始對打</button></div>'+
+    (m.stage<3?'<p>幼年期還不能對打，成長期以後再來。</p>':p.sleeping?'<p>牠在睡覺，先別吵牠。</p>':
+     p.sick?'<p>生病中，先治療。</p>':p.energy<5?'<p>能量不足，餵蛋白質或睡一覺回復。</p>':'')+
+    '<p id="battleInfo"></p>';
+    if(can)$('battleBtn').onclick=startBattle;
+  }
+  else if(curPanel==='jogress'){renderJogress(el);}
+  else if(curPanel==='boarding'){
+    if(p.boarding){
+      el.innerHTML='<h3>💤 寄放中</h3><p>'+m.zh+' 已寄放 <span class="boarding-elapsed">'+boardingElapsed()+'</span>。'+
+      '寄放期間成長與進化計時、飢餓與體力、排泄、照顧失誤、生病與死亡全部凍結；關掉頁面、離線多久都不結算。</p>'+
+      '<div class="kv">'+cell('已寄放時間','<span class="boarding-elapsed">'+boardingElapsed()+'</span>')+
+      cell('寄放前狀態','飢餓 '+p.hunger+'/4・體力 '+p.strength+'/4')+
+      cell('照顧失誤',p.counters.mistakes+' 次（凍結中）')+'</div>'+
+      '<div class="act-row"><button class="primary" id="boardingBackBtn3">接回來，繼續養</button></div>';
+      $('boardingBackBtn3').onclick=endBoarding;
+    }else{
+      el.innerHTML='<h3>上班寄放</h3><p>上班、出門或長時間沒空照顧時，把 '+m.zh+' 寄放起來：'+
+      '成長與進化計時、飢餓與體力、排泄、照顧失誤、生病與死亡全部凍結，關掉頁面也保留寄放狀態，離線不結算。下班一鍵接回，狀態跟寄放前一模一樣。</p>'+
+      '<div class="act-row"><button class="primary" id="boardingGoBtn2">上班寄放</button></div>';
+      $('boardingGoBtn2').onclick=startBoarding;
+    }
+  }
+  else if(curPanel==='clean'){
+    el.innerHTML='<h3>清理</h3><p>目前有 '+p.poop+' 坨排泄物。放著不管容易生病。</p>'+
+    '<div class="act-row"><button class="primary" id="cleanBtn" '+(p.poop?'':'disabled')+'>沖水清理</button></div>';
+    if(p.poop)$('cleanBtn').onclick=function(){
+      p.poop=0;playAnim([2,0],700);addLog('清理了排泄物。');sfx('flush');save();renderAll();
+    };
+  }
+  else if(curPanel==='lights'){
+    el.innerHTML='<h3>關燈</h3><p>'+(m.sleeps?m.zh+' 的睡眠時間是 '+m.sleeps+' – '+m.wakes+'。睡著後記得關燈，留燈太久會算睡眠干擾與照顧失誤。':'幼年期不睡覺。')+'</p>'+
+    '<div class="kv">'+cell('目前時間',fmtClock(p.clock))+cell('燈光',p.lightsOn?'開著':'關著')+cell('狀態',p.sleeping?'睡覺中':'醒著')+'</div>'+
+    '<div class="act-row"><button class="primary" id="lightsBtn">'+(p.lightsOn?'關燈':'開燈')+'</button></div>';
+    $('lightsBtn').onclick=function(){
+      p.lightsOn=!p.lightsOn;
+      if(!p.lightsOn){p.tLights=0;}
+      addLog(p.lightsOn?'開燈了。':'關燈了。');
+      sfx(p.lightsOn?'lightsOn':'lightsOff');
+      if(p.sleeping&&p.lightsOn){p.counters.sleep++;addLog('睡覺中開燈，睡眠干擾 +1。');}
+      save();renderAll();
+    };
+  }
+  else if(curPanel==='heal'){
+    var need=p.sick||p.injured;
+    el.innerHTML='<h3>治療</h3><p>'+(p.sick?'牠生病了，需要打針治療（'+Math.max(1,m.heal)+' 劑）。':
+      p.injured?'牠受傷了，需要打針治療。':'目前很健康，不需要治療。')+'放著不管太久會過世。</p>'+
+    '<div class="act-row"><button class="primary" id="healBtn2" '+(need?'':'disabled')+'>打針治療</button></div>';
+    if(need)$('healBtn2').onclick=function(){
+      p.sick=false;p.injured=false;p.sickMin=0;p.injuredMin=0;
+      playAnim([3,2,0],900);addLog(m.zh+' 治療完成，恢復健康。');sfx('heal');
+      save();renderAll();
+    };
+  }
+  else if(curPanel==='log'){
+    el.innerHTML='<h3>日誌</h3><div class="log">'+
+      (S.log.length?S.log.map(function(l){return '<div><span class="lt">'+esc(l.t)+'</span>'+esc(l.msg)+'</div>';}).join(''):'<div>還沒有紀錄。</div>')+'</div>';
+  }
+  else if(curPanel==='settings'){renderSettings(el);}
+  else{curPanel='status';renderPanel();}
+}
+function cell(l,v){return '<div class="cell"><div class="kl">'+l+'</div><div class="kvv">'+v+'</div></div>';}
+function trainBonus(){var p=S.pet;return p?Math.min(15,Math.floor(p.counters.training/4)):0;}
+function renderEggPanel(el){
+  var dead=S.pet&&S.pet.dead;
+  el.innerHTML='<h3>'+(dead?'領新蛋重新開始':'領蛋開始養成')+'</h3>'+
+  '<p>Ver.1–5 各有專屬進化路線與機身顏色。幼年期 I 約 10 分鐘（遊戲時間）進化，之後依照顧方式分叉。</p>'+
+  '<div class="eggs" id="eggs"></div>'+
+  '<button class="big-btn" id="hatchBtn">領 Ver.'+eggSel+' 數碼蛋</button>';
+  var eggs=$('eggs');
+  for(var v=1;v<=5;v++)(function(v){
+    var b=document.createElement('button');
+    b.className='egg-card egg-v'+v+(v===eggSel?' on':'');
+    b.innerHTML='<div class="spr" style="background-image:url(assets/egg'+v+'.png);background-position-x:0%"></div>Ver.'+v;
+    b.onclick=function(){eggSel=v;sfx('select');renderAll();};
+    eggs.appendChild(b);
+  })(v);
+  $('hatchBtn').onclick=hatch;
+}
+function hatch(){
+  var spr=$('petSpr');
+  spr.style.backgroundPositionX='100%';
+  spr.classList.add('shake');sfx('crack');
+  $('lcdSub').textContent='蛋在晃了…';
+  setTimeout(function(){
+    spr.classList.remove('shake');
+    S.pet=newPet(eggSel);
+    var m=petMon();markSeen(m);
+    addLog('Ver.'+eggSel+' 數碼蛋孵化，'+m.zh+' 誕生了！');
+    curPanel='status';iconSel=0;
+    toast(m.zh+' 誕生了！先餵牠、陪牠，約 10 分鐘（遊戲時間）後進化。');
+    sfx('birth');
+    save();renderAll();
+  },1500);
+}
+function wakeCheck(action){
+  var p=S.pet;
+  if(p.sleeping){
+    p.counters.sleep++;
+    addLog('睡覺中被吵醒（'+action+'），睡眠干擾 +1。');
+    toast('牠在睡覺，被吵到了（睡眠干擾 +1）');
+  }
+}
+function feed(kind){
+  var p=S.pet,m=petMon();
+  if(p.boarding){toast('寄放中，先接回來再餵。');return;}
+  wakeCheck('餵食');
+  var full=(kind==='meat'&&p.hunger>=4)||(kind==='protein'&&p.strength>=4);
+  var food=$('foodImg');
+  food.src='assets/care/'+(kind==='meat'?'526':'530')+'.png';
+  food.style.display='block';
+  if(full){
+    p.counters.overfeed++;p.weight++;
+    playAnim([10,10,0],900);
+    addLog('已經吃飽還硬餵，過量餵食 +1（目前 '+p.counters.overfeed+' 次）。');
+    toast('吃不下了！過量餵食 +1');sfx('refuse');
+  }else{
+    if(kind==='meat'){p.hunger=Math.min(4,p.hunger+1);p.weight++;}
+    else{p.strength=Math.min(4,p.strength+1);p.weight+=2;p.energy=Math.min(m.energy,p.energy+10);}
+    playAnim([8,9,8,9,2],1100);
+    addLog(kind==='meat'?'餵了肉，飢餓回復。':'餵了蛋白質，體力回復。');
+    sfx('eat');
+  }
+  setTimeout(function(){food.style.display='none';if(kind==='meat')food.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAYCAYAAADgdz34AAAAX0lEQVR42mOsLsz+z4AFtPZNZWSgAmBioDGguQUsyJzg0CAEp4jhPzWCaxgEEYr3kYKFWsE1zFIRLYJrmAURLYJrGAcRtYJrhAQRJcE19IOIkeE/dQyqLsLeeBj6QQQAaTAt4fvzAlsAAAAASUVORK5CYII=';},1100);
+  save();renderAll();
+}
+var mash=null;
+function startTrain(){
+  var p=S.pet,m=petMon();
+  if(p.boarding){toast('寄放中，先接回來再訓練。');return;}
+  if(mash)return;
+  wakeCheck('訓練');
+  mash={count:0,end:Date.now()+5000};sfx('ready');
+  var btn=$('mashBtn'),bar=$('mashBar'),info=$('mashInfo');
+  btn.textContent='連打！0';
+  btn.onclick=function(){
+    if(!mash)return;
+    mash.count++;btn.textContent='連打！'+mash.count;
+    playAnim([4,5],160);sfx('trainHit',mash.count);
+  };
+  var iv=setInterval(function(){
+    var left=mash.end-Date.now();
+    bar.style.width=Math.max(0,left/50)+'%';
+    if(left<=0){
+      clearInterval(iv);
+      var n=mash.count;mash=null;
+      var success=n>=18;
+      if(success){
+        p.counters.training++;
+        if(p.counters.training%4===0&&p.strength<4)p.strength++;
+        playAnim([2,2,0],900);
+        addLog('訓練成功（'+n+' 下），訓練次數 '+p.counters.training+'。');
+        toast('訓練成功！本階段訓練 '+p.counters.training+' 次');sfx('success');
+      }else{
+        playAnim([14,0],900);
+        addLog('訓練失敗（只有 '+n+' 下，需要 18 下）。');
+        toast('訓練失敗（'+n+' / 18 下），再試一次');sfx('fail');
+      }
+      p.weight=Math.max(1,p.weight-1);
+      save();renderAll();
+    }
+  },100);
+}
+function renderJogress(el){
+  var p=S.pet,m=petMon();
+  var routes=m.evo.filter(function(r){return r.jogress;});
+  var html='<h3>合體進化</h3><p>原機合體需要兩台對打機連線；這裡直接召喚對方版本的夥伴完成合體。</p>';
+  if(!routes.length){
+    html+='<p>'+m.zh+' 沒有合體路線。合體組合：電光暴龍獸（Ver.1）＋新月加魯魯獸（Ver.2）→ 奧米加獸 Alter-S；奇美拉獸（Ver.3）＋無限龍獸（Ver.5）→ 千年獸；番長獅子獸（Ver.3）＋暗黑龍獸（Ver.4）→ 混沌獸；暗黑龍獸（Ver.4）＋無限龍獸（Ver.5）→ 混沌龍獸。</p>';
+  }else{
+    routes.forEach(function(r,i){
+      var partner=monByEn(r.version,r.jogress),target=monByEn(p.ver,r.to);
+      html+='<div class="route"><div class="route-head">'+
+        '<div class="spr" style="width:56px;height:56px;'+sprStyle(partner,0)+'"></div>'+
+        '<div><div class="rn">'+m.zh+' ＋ '+partner.zh+'</div>'+
+        '<div class="rs">夥伴來自 Ver.'+r.version+'・合體成 '+target.zh+'</div></div></div>'+
+        '<div class="act-row"><button class="primary" data-jog="'+i+'">召喚 '+partner.zh+' 合體</button></div></div>';
+    });
+  }
+  el.innerHTML=html;
+  el.querySelectorAll('[data-jog]').forEach(function(b){
+    b.onclick=function(){
+      var r=routes[+b.dataset.jog];
+      var target=monByEn(p.ver,r.to);
+      evolveTo(target,'合體進化');
+    };
+  });
+}
+function renderSettings(el){
+  el.innerHTML='<h3>設定</h3><p>時間流速：即時＝跟真實時間一樣；30 倍是預設（幼年期約 20 秒、成長期約 48 分鐘進化）；600 倍適合快速看進化，但照顧失誤也會累積得快。離線時也會照這個流速推進。</p>'+
+  '<div class="chips" id="speedChips"><span class="lab">流速</span>'+
+  [1,10,30,60,600].map(function(s){return '<button class="chip'+(S.speed===s?' on':'')+'" data-speed="'+s+'">'+(s===1?'即時':s+' 倍')+'</button>';}).join('')+'</div>'+
+  '<p>音樂音效仿實體機：原機沒有背景音樂，平常完全安靜，只有單聲道蜂鳴器的嗶聲。按鍵、餵食、清理、訓練、對打、進化、孵化、死亡各有不同嗶法；肚子餓／生病呼叫時會每隔幾秒重複嗶，處理好就停。機身上的 A＋C 同時按也能開關音效（跟原機一樣），或點機身上方的 🔊。</p>'+
+  '<div class="chips"><span class="lab">音效</span><button class="chip'+(S.sound?' on':'')+'" id="soundBtn">'+(S.sound?'開':'關')+'</button></div>'+
+  '<div class="chips"><span class="lab">試聽</span>'+
+  '<button class="chip" data-sfx="select">按鍵嗶</button>'+
+  '<button class="chip" data-sfx="call">呼叫嗶</button>'+
+  '<button class="chip" data-sfx="evo">進化嗶</button>'+
+  '<button class="chip" data-sfx="win">勝利嗶</button></div>'+
+  '<div class="act-row"><button class="warn" id="resetBtn">刪除存檔，重新開始</button></div>'+
+  '<p id="resetInfo"></p>';
+  el.querySelectorAll('[data-speed]').forEach(function(b){
+    b.onclick=function(){S.speed=+b.dataset.speed;if(S.pet)S.pet.lastReal=Date.now();sfx('select');save();renderAll();};
+  });
+  $('soundBtn').onclick=function(){setSound(!S.sound);renderAll();};
+  el.querySelectorAll('[data-sfx]').forEach(function(b){
+    b.onclick=function(){
+      if(!S.sound){toast('音效目前是關的，先打開再試聽。');return;}
+      sfx(b.dataset.sfx);
+    };
+  });
+  var armed=false;
+  $('resetBtn').onclick=function(){
+    if(!armed){armed=true;sfx('error');$('resetInfo').textContent='確定要刪掉目前的寵物與圖鑑紀錄嗎？再按一次確認。';return;}
+    S=freshState();eggSel=1;curPanel='status';
+    save();renderAll();toast('存檔已刪除，領一顆新蛋吧。');
+  };
+}
+function openPanel(id){
+  sfx('confirm');
+  if(id==='dex'){openDex(S.pet?S.pet.ver:eggSel,S.pet?S.pet.idx:2);return;}
+  curPanel=id;markIcons();renderPanel();
+}
+
+/* ---------- 對打 ---------- */
+function attrAdv(a,b){
+  if((a==='Vaccine'&&b==='Virus')||(a==='Virus'&&b==='Data')||(a==='Data'&&b==='Vaccine'))return 1.15;
+  if((b==='Vaccine'&&a==='Virus')||(b==='Virus'&&a==='Data')||(b==='Data'&&a==='Vaccine'))return 0.87;
+  return 1;
+}
+function pickEnemy(){
+  var p=S.pet,m=petMon();
+  var list=(ENEMIES[p.ver]||[]).filter(function(e){return e.stage===m.stage-2;});
+  if(!list.length)list=(ENEMIES[p.ver]||[]).filter(function(e){return e.stage===m.stage;});
+  if(!list.length)return null;
+  var e=list[Math.min(p.battleRound-1,list.length-1)];
+  var foe=mon(p.ver,e.char);
+  if(!foe||foe.idx===p.idx){
+    var pool=MONS.filter(function(x){return x.stage===m.stage&&!(x.ver===p.ver&&x.idx===p.idx);});
+    foe=pool[Math.floor(Math.random()*pool.length)];
+    return {mon:foe,power:foe.power};
+  }
+  return {mon:foe,power:e.power};
+}
+function startBattle(){
+  var p=S.pet,m=petMon();
+  if(p.boarding){toast('寄放中，先接回來再對打。');return;}
+  if(battling)return;
+  var foe=pickEnemy();
+  if(!foe){toast('找不到對手');return;}
+  battling=true;sfx('encounter');
+  p.energy=Math.max(0,p.energy-5);
+  var foeSpr=$('foeSpr');
+  foeSpr.style.display='block';setSpr(foeSpr,foe.mon,0);
+  $('stageBox').style.backgroundImage='url(data:image/png;base64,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)';
+  renderStage();
+  var myPow=m.power+trainBonus(),foePow=foe.power;
+  var myHp=100,foeHp=100,turn=0;
+  var info=$('battleInfo');
+  if(info)info.textContent='對手是 '+foe.mon.zh+'（戰鬥力 '+foePow+'）！';
+  addLog('與 '+foe.mon.zh+' 對打（戰鬥力 '+foePow+'）。');
+  function shot(attackerIsMe){
+    var proj=$('proj');
+    var atkMon=attackerIsMe?m:foe.mon;
+    var pos=ATKIDS.indexOf(atkMon.atk);if(pos<0)pos=0;
+    proj.style.backgroundImage='url(data:image/png;base64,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)';
+    proj.style.backgroundSize=(ATKIDS.length*100)+'% 100%';
+    proj.style.backgroundPositionX=(ATKIDS.length>1?pos/(ATKIDS.length-1)*100:0)+'%';
+    proj.style.display='block';
+    proj.style.left=attackerIsMe?'30%':'62%';
+    proj.style.transform=attackerIsMe?'none':'scaleX(-1)';
+    playAnim([6,7,0],520);
+    if(!attackerIsMe)setSpr(foeSpr,foe.mon,6);
+    sfx(attackerIsMe?'atkMe':'atkFoe');
+    setTimeout(function(){
+      proj.style.left=attackerIsMe?'62%':'30%';
+      proj.style.transition='left .28s linear';
+    },30);
+    setTimeout(function(){
+      proj.style.display='none';proj.style.transition='none';sfx('hit');
+      if(attackerIsMe)setSpr(foeSpr,foe.mon,3);else playAnim([3,0],400);
+    },380);
+  }
+  var iv=setInterval(function(){
+    turn++;
+    var meFirst=Math.random()<0.5;
+    var order=meFirst?[true,false]:[false,true];
+    order.forEach(function(isMe,oi){
+      setTimeout(function(){
+        if(myHp<=0||foeHp<=0)return;
+        shot(isMe);
+        var base=isMe?myPow:foePow;
+        var adv=isMe?attrAdv(m.attr,foe.mon.attr):attrAdv(foe.mon.attr,m.attr);
+        var dmg=Math.max(4,Math.round(base*adv*(0.16+Math.random()*0.22)));
+        if(isMe)foeHp-=dmg;else myHp-=dmg;
+        if(info)info.textContent=m.zh+' HP '+Math.max(0,myHp)+'　vs　'+foe.mon.zh+' HP '+Math.max(0,foeHp);
+      },oi*650);
+    });
+    if(myHp<=0||foeHp<=0||turn>=8){
+      clearInterval(iv);
+      setTimeout(function(){
+        var win=foeHp<=0||(myHp>foeHp);
+        p.counters.battles++;p.totalBattles++;
+        if(win){
+          p.counters.wins++;p.totalWins++;
+          p.battleRound=Math.min(10,p.battleRound+1);
+          setSpr(foeSpr,foe.mon,14);playAnim([2,2,0],1000);
+          addLog('打贏 '+foe.mon.zh+'！本階段 '+p.counters.battles+' 場 '+p.counters.wins+' 勝（勝率 '+winRatio(p.counters)+'%）。');
+          toast('勝利！本階段勝率 '+winRatio(p.counters)+'%（'+p.counters.wins+'/'+p.counters.battles+'）');
+          sfx('win');
+        }else{
+          playAnim([14,14,0],1000);
+          addLog('輸給 '+foe.mon.zh+'。本階段 '+p.counters.battles+' 場 '+p.counters.wins+' 勝。');
+          toast('敗北…本階段勝率 '+winRatio(p.counters)+'%');sfx('lose');
+          if(Math.random()<0.35&&!p.injured){
+            p.injured=true;p.injuredMin=0;
+            addLog(m.zh+' 在戰鬥中受傷了，快治療。');
+            toast(m.zh+' 受傷了，記得治療');
+          }
+        }
+        setTimeout(function(){
+          battling=false;foeSpr.style.display='none';
+          save();renderAll();
+          tryEvolve();
+        },1200);
+      },1400);
+    }
+  },1500);
+}
+
+/* ---------- 圖鑑 ---------- */
+var dexVer=1,dexIdx=2;
+function openDex(ver,idx){
+  dexVer=ver;dexIdx=idx;
+  switchMode('dex');
+  renderDex();renderDetail();
+}
+function renderDexChips(){
+  var el=$('dexVerChips');el.innerHTML='';
+  for(var v=1;v<=5;v++)(function(v){
+    var b=document.createElement('button');
+    b.className='chip'+(v===dexVer?' on':'');b.textContent='Ver.'+v;
+    b.onclick=function(){dexVer=v;dexIdx=MONS.filter(function(m){return m.ver===v;})[2].idx;sfx('select');renderDex();renderDetail();};
+    el.appendChild(b);
+  })(v);
+}
+function renderDex(){
+  renderDexChips();
+  var el=$('dex');el.innerHTML='';
+  MONS.filter(function(m){return m.ver===dexVer;}).forEach(function(m){
+    var b=document.createElement('button');
+    if(m.idx===dexIdx)b.className='on';
+    var seen=S.seen.indexOf(m.ver+'-'+m.idx)>=0;
+    b.innerHTML=(seen?'<span class="seen">已遇見</span>':'')+
+      '<div class="spr" style="'+sprStyle(m,0)+'"></div><div class="dn">'+m.zh+'</div><div class="ds">'+STAGE_ZH[m.stage]+'</div>';
+    b.onclick=function(){dexIdx=m.idx;sfx('select');renderDex();renderDetail();
+      $('detail').scrollIntoView({behavior:'smooth',block:'start'});};
+    el.appendChild(b);
+  });
+}
+function fmtRange(r,unit){
+  if(r[1]>=999999)return r[0]+unit+'以上';
+  if(r[0]===0)return r[1]+unit+'以內';
+  return r[0]+'–'+r[1]+unit;
+}
+function renderDetail(){
+  var m=mon(dexVer,dexIdx),el=$('detail');
+  var p=S.pet,hasPet=p&&!p.dead,pm=petMon();
+  var html='<div class="detail-head"><div class="big"><div class="spr" style="'+sprStyle(m,0)+'"></div></div><div>'+
+    '<h3>'+m.zh+'</h3><div class="en">'+m.en+'・Digital Monster Color Ver.'+m.ver+'</div>'+
+    '<div class="tags"><span class="tag">'+STAGE_ZH[m.stage]+'</span><span class="tag">'+ATTR_ZH[m.attr]+'</span>'+
+    '<span class="tag">戰鬥力 '+m.power+'</span><span class="tag">進化時間 '+fmtTime(m.time)+'</span>'+
+    (m.sleeps?'<span class="tag">'+m.sleeps+' 睡・'+m.wakes+' 起</span>':'')+'</div></div></div>';
+  /* 路線鏈 */
+  var froms=MONS.filter(function(x){return x.ver===m.ver&&x.evo.some(function(r){return r.to===m.en;});});
+  var tos=[];m.evo.forEach(function(r){if(tos.indexOf(r.to)<0)tos.push(r.to);});
+  html+='<h4>進化路線</h4><div class="chain" id="dChain"></div>';
+  html+='<h4>進化條件'+(hasPet?'（對照目前寵物 '+pm.zh+' 本階段數值）':'')+'</h4>';
+  if(!hasPet)html+='<p class="note">目前沒有養成中的寵物，尚無達成資料。領蛋開始養之後，這裡會即時顯示你的數值達成到哪。</p>';
+  if(!m.evo.length){
+    html+='<div class="route"><div class="route-head"><div><div class="rn">已是最終形態</div><div class="rs">Ver.'+m.ver+' 內沒有再往上的進化路線</div></div><span class="badge ok">究極體</span></div></div>';
+  }
+  var seenCount={};
+  m.evo.forEach(function(r){
+    var t=monByEn(m.ver,r.to);
+    seenCount[r.to]=(seenCount[r.to]||0)+1;
+    var conds=routeConds(r);
+    var allOk=hasPet&&!r.jogress&&routeMatches(r,p.counters);
+    html+='<div class="route'+(allOk?' match':'')+'"><div class="route-head">'+
+      '<div class="spr" style="'+sprStyle(t,0)+'"></div>'+
+      '<div><div class="rn">→ '+t.zh+(seenCount[r.to]>1?'（路線 '+seenCount[r.to]+'）':'')+'</div>'+
+      '<div class="rs">'+t.en+'・'+STAGE_ZH[t.stage]+'</div></div>'+
+      (hasPet?'<span class="badge '+(allOk?'ok':'no')+'">'+(r.jogress?'合體路線':allOk?'✓ 目前條件符合':'尚未符合')+'</span>':'')+
+      '</div>';
+    if(!conds.length&&!r.jogress){
+      html+='<div class="cond"><span class="mark ok">✓</span><span class="cl">無條件，時間到自動進化</span>'+
+        (hasPet?'<span class="cv">已達成</span>':'')+'</div>';
+    }
+    conds.forEach(function(cd){
+      if(hasPet){
+        var cur=counterVal(p.counters,cd.key);
+        var ok=cur>=cd.range[0]&&cur<=cd.range[1];
+        var pct=cd.range[1]>=999999?Math.min(100,cur/cd.range[0]*100):
+          cur>cd.range[1]?100:Math.min(100,cur/cd.range[1]*100);
+        html+='<div class="cond"><span class="mark '+(ok?'ok':'no')+'">'+(ok?'✓':'○')+'</span>'+
+          '<span class="cl">'+cd.label+' '+fmtRange(cd.range,cd.unit)+'</span>'+
+          '<span class="cv">目前 '+cur+cd.unit+'・'+(ok?'已達成':'未達成')+'</span></div>'+
+          '<div class="bar"><i class="'+(ok?'':'part')+'" style="width:'+pct+'%"></i></div>';
+      }else{
+        html+='<div class="cond"><span class="mark no">○</span><span class="cl">'+cd.label+' '+fmtRange(cd.range,cd.unit)+'</span><span class="cv">尚無資料</span></div>';
+      }
+    });
+    if(r.jogress){
+      var partner=monByEn(r.version,r.jogress);
+      html+='<div class="cond"><span class="mark no">○</span><span class="cl">與 Ver.'+r.version+' 的 '+partner.zh+' 合體</span>'+
+        '<span class="cv">在合體面板召喚夥伴</span></div>'+
+        '<div class="cond"><div class="spr" style="width:44px;height:44px;background-color:#14532d;border-radius:10px;'+sprStyle(partner,0)+'"></div>'+
+        '<span class="cl">合體夥伴：'+partner.zh+'（'+partner.en+'，Ver.'+r.version+' '+STAGE_ZH[partner.stage]+'）</span></div>';
+    }
+    html+='</div>';
+  });
+  el.innerHTML=html;
+  var chain=$('dChain');
+  function chip(mm,cur){
+    var b=document.createElement('button');if(cur)b.className='cur';
+    b.innerHTML='<div class="spr" style="'+sprStyle(mm,0)+'"></div><div class="cn">'+mm.zh+'</div>';
+    b.onclick=function(){dexIdx=mm.idx;sfx('select');renderDex();renderDetail();};
+    return b;
+  }
+  function arrow(){var s=document.createElement('span');s.className='arrow';s.textContent='→';return s;}
+  if(froms.length){
+    var lab=document.createElement('div');lab.className='from-lab';lab.textContent='進化前（任一形態皆可進化為牠）：';chain.appendChild(lab);
+    froms.forEach(function(f){chain.appendChild(chip(f,false));});
+    chain.appendChild(arrow());
+  }
+  chain.appendChild(chip(m,true));
+  if(tos.length){
+    var lab2=document.createElement('div');lab2.className='from-lab';
+    lab2.textContent='可進化為（依下方條件分叉，只會走其中一條）：';chain.appendChild(lab2);
+    tos.forEach(function(en){
+      var wrap=document.createElement('span');
+      wrap.style.display='inline-flex';wrap.style.alignItems='center';wrap.style.gap='4px';
+      wrap.appendChild(arrow());wrap.appendChild(chip(monByEn(m.ver,en),false));
+      chain.appendChild(wrap);
+    });
+  }
+}
+
+/* ---------- 模式切換 / 主迴圈 ---------- */
+function switchMode(mode){
+  document.querySelectorAll('#modeTabs button').forEach(function(b){
+    b.classList.toggle('on',b.dataset.mode===mode);
+  });
+  $('secSquare').style.display=mode==='square'?'':'none';
+  $('secDex').style.display=mode==='dex'?'':'none';
+  if(mode==='dex'){renderDex();renderDetail();}
+}
+function renderAll(){
+  renderStage();markIcons();renderBoardingBar();renderPanel();
+}
+function init(){
+  load();
+  buildIcons();
+  /* 離線推進 */
+  if(S.pet&&!S.pet.dead&&!S.pet.boarding){
+    var elapsedReal=(Date.now()-(S.pet.lastReal||Date.now()))/1000;
+    var dtMin=Math.min(elapsedReal*S.speed/60,3*1440);
+    if(dtMin>1){
+      var before=petMon().zh;
+      advance(dtMin);
+      if(S.pet.dead)toast('離線期間 '+before+' 過世了，看日誌了解發生什麼事。');
+      else if(petMon().zh!==before)toast('離線期間 '+before+' 進化成 '+petMon().zh+' 了！');
+      else if(dtMin>=30)toast('離線推進了 '+fmtTime(dtMin)+'（遊戲時間），記得照顧牠。');
+    }
+  }
+  if(S.pet)S.pet.lastReal=Date.now();
+  if(isBoarding())toast(petMon().zh+' 還在寄放中（已寄放 '+boardingElapsed()+'），離線期間沒有結算。');
+  document.querySelectorAll('#modeTabs button').forEach(function(b){
+    b.onclick=function(){sfx('select');switchMode(b.dataset.mode);};
+  });
+  /* 瀏覽器要先有操作才能出聲：第一次點按／按鍵就解鎖蜂鳴器 */
+  ['pointerdown','keydown'].forEach(function(ev){
+    document.addEventListener(ev,function(){audioUnlocked=true;ensureAudio();},true);
+  });
+  renderSoundPill();
+  $('soundPill').onclick=function(){setSound(!S.sound);if(curPanel==='settings')renderPanel();};
+  /* A＋C 同時按開關音效（仿實體機）：同按時不執行 A／C 各自的功能 */
+  var pressed={},comboFired=false,suppressClick={};
+  ['btnA','btnC'].forEach(function(id){
+    var el=$(id);
+    el.addEventListener('pointerdown',function(){
+      pressed[id]=true;
+      if(pressed.btnA&&pressed.btnC&&!comboFired){
+        comboFired=true;suppressClick.btnA=true;suppressClick.btnC=true;
+        setTimeout(function(){suppressClick.btnA=false;suppressClick.btnC=false;},800);
+        setSound(!S.sound);
+        toast(S.sound?'🔊 音效開（A＋C）':'🔇 音效關（A＋C）');
+        if(curPanel==='settings')renderPanel();
+      }
+    });
+    ['pointerup','pointercancel','pointerleave'].forEach(function(ev){
+      el.addEventListener(ev,function(){
+        pressed[id]=false;
+        if(!pressed.btnA&&!pressed.btnC)comboFired=false;
+      });
+    });
+  });
+  $('btnA').onclick=function(){
+    if(suppressClick.btnA){suppressClick.btnA=false;return;}
+    iconSel=(iconSel+1)%ICONS.length;markIcons();sfx('select');
+  };
+  $('btnB').onclick=function(){openPanel(ICONS[iconSel].id);};
+  $('btnC').onclick=function(){
+    if(suppressClick.btnC){suppressClick.btnC=false;return;}
+    iconSel=0;curPanel='status';markIcons();renderPanel();sfx('cancel');
+  };
+  /* 呼叫嗶：餓／沒體力／生病受傷沒人理時，每 9 秒重複嗶（原機就是這樣吵你） */
+  setInterval(function(){
+    var p=S.pet;
+    if(!S.sound||!audioUnlocked||document.hidden||battling)return;
+    if(!p||p.dead||p.boarding||p.sleeping)return;
+    if(!(p.hunger===0||p.strength===0||p.sick||p.injured))return;
+    var now=Date.now();
+    if(now-lastCallAt<9000||now-lastSfxAt<2500)return;
+    lastCallAt=now;sfx('call');
+  },1000);
+  renderAll();
+  var lastTick=Date.now(),lastPanelRender=0;
+  setInterval(function(){
+    frameFlip=1-frameFlip;
+    var now=Date.now(),dtReal=(now-lastTick)/1000;lastTick=now;
+    if(S.pet&&!S.pet.dead&&!S.pet.boarding&&!battling){
+      advance(dtReal*S.speed/60);
+      S.pet.lastReal=now;
+      if(now-lastPanelRender>4000){lastPanelRender=now;save();
+        if(curPanel==='status'&&$('secSquare').style.display!=='none')renderPanel();
+        if($('secDex').style.display!=='none')renderDetail();}
+    }
+    if(isBoarding()){
+      var txt=boardingElapsed();
+      document.querySelectorAll('.boarding-elapsed').forEach(function(el){el.textContent=txt;});
+    }
+    if($('secSquare').style.display!=='none'){renderStage();markIcons();}
+  },620);
+  window.addEventListener('beforeunload',function(){if(S.pet)S.pet.lastReal=Date.now();save();});
+}
+init();
+
+</script>
+</body>
+</html>
