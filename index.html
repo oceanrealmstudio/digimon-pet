@@ -1447,9 +1447,9 @@ init();
 
 </script>
 
-<div id="backup-bar" style="position:fixed;right:8px;bottom:8px;z-index:99999;display:flex;gap:6px">
-<button onclick="exportSave()" style="padding:8px 12px;border-radius:8px;border:1px solid #888;background:#fff;font-size:14px">匯出備份</button>
-<button onclick="document.getElementById('import-file').click()" style="padding:8px 12px;border-radius:8px;border:1px solid #888;background:#fff;font-size:14px">匯入備份</button>
+<div id="backup-bar" style="position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom,0px));z-index:99999;display:flex;gap:8px">
+<button type="button" onclick="exportSave()" style="padding:10px 14px;min-height:44px;border-radius:12px;border:1px solid #3b527a;background:#1a2947;color:#e8edf7;font-size:14px;font-weight:800;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.45)">匯出備份</button>
+<button type="button" onclick="document.getElementById('import-file').click()" style="padding:10px 14px;min-height:44px;border-radius:12px;border:1px solid #3b527a;background:#1a2947;color:#e8edf7;font-size:14px;font-weight:800;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.45)">匯入備份</button>
 <input type="file" id="import-file" accept=".json" style="display:none" onchange="importSave(this)">
 </div>
 <script>
