@@ -176,6 +176,61 @@
   .src{margin-top:34px;color:#7e90b3;font-size:12.5px;line-height:1.7;border-top:1px solid #22345a;padding-top:14px}
   .src a{color:#93c5fd}
   @media(prefers-reduced-motion:reduce){.bob,.shake,.icon-row button.alert,.stage-box .call{animation:none}}
+
+  /* ===== 響應式（2026-12-18 靜態審計追加；只改版面，不動邏輯/存檔） =====
+     手機 390px：原 wrap 362px 內容寬、機身內 LCD 約 258px；對打時寵物 128px
+     以 left:24% 置中會被 stage 左緣切掉約 7px、蛋卡在 360px 以下 sprite 溢出。
+     PC 1280px：原 max-width:560px 置中，兩側大量留白，改機身/面板並排。 */
+  html,body{overflow-x:hidden;overflow-x:clip}
+  .wrap{width:100%;padding-bottom:88px} /* 底部留白避開固定備份列 */
+  .mode-tabs button,.dev-name,.route-head>*{min-width:0}
+  .eggs .egg-card .spr,.dex .spr{max-width:100%}
+  #backup-bar{max-width:calc(100vw - 20px)}
+  @media(max-width:560px){
+    .stage-box .pet{width:112px;height:112px}
+    .stage-box .foe{width:92px;height:92px;right:4%}
+    .stage-box.battling .pet{left:27%}
+    .stage-box .proj{bottom:96px}
+    .lcd-name{font-size:17px}
+    .egg-card{font-size:12.5px;padding:10px 2px 8px}
+    .egg-card .spr{width:min(52px,100%);height:auto;aspect-ratio:1/1}
+    .detail-head{gap:12px}
+    .detail-head .big{width:88px;height:88px}
+    .detail-head .big .spr{width:76px;height:76px}
+    .boarding-bar{padding:12px}
+    .boarding-bar button{padding:14px}
+    .cond .cv{white-space:normal;max-width:42%}
+  }
+  @media(max-width:480px){
+    .dev-name{font-size:11.5px}
+    .sound-pill{padding:6px 9px}
+    .ver-pill{padding:3px 9px}
+    .dev-foot{padding:12px 8px 2px;font-size:12.5px}
+    .act-row button{min-width:calc(50% - 5px)}
+  }
+  @media(min-width:561px) and (max-width:899px){
+    .wrap{max-width:640px}
+  }
+  @media(min-width:900px){
+    .wrap{max-width:1080px;padding:24px 24px 96px}
+    h1{font-size:26px}
+    .sub{max-width:880px}
+    .mode-tabs{max-width:560px}
+    #secSquare{display:grid;grid-template-columns:minmax(0,560px) minmax(320px,1fr);
+      column-gap:22px;align-items:start}
+    #secSquare .device{grid-column:1;grid-row:1/span 3;position:sticky;top:20px}
+    #secSquare .toast,#secSquare .boarding-bar,#secSquare .panel{grid-column:2}
+    #secSquare .panel{margin-top:16px}
+    .stage-box{min-height:240px}
+    .stage-box .pet{width:144px;height:144px}
+    .stage-box .foe{width:116px;height:116px}
+    #secDex{display:grid;grid-template-columns:minmax(0,1fr) 380px;
+      column-gap:22px;align-items:start}
+    #secDex>h2,#secDex>.note,#secDex>.chips{grid-column:1/-1}
+    #secDex .dex{grid-column:1;grid-template-columns:repeat(5,1fr)}
+    #secDex .detail{grid-column:2;margin-top:0;position:sticky;top:20px;
+      max-height:calc(100vh - 40px);overflow:auto}
+  }
 </style>
 </head>
 <body>
